@@ -104,53 +104,100 @@
   display: none;
 }
 
+/* ── Tablets e telemóveis (≤ 900px) ── */
 @media (max-width: 900px) {
   .navbar-center {
     display: none;
   }
 
+  .navbar-container {
+    padding: 10px 16px;
+  }
+
+  .navbar-brand-logo-img {
+    width: 40px;
+    height: 40px;
+  }
+
+  .navbar-brand-name {
+    font-size: 1.05rem;
+  }
+
   .navbar-mobile-nav {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 8px 16px 10px;
+    padding: 6px 12px 8px;
     border-top: 1px solid rgba(226, 232, 240, 0.6);
   }
 
+  /* Links distribuídos igualmente por todo o ecrã */
   .navbar-mobile-links {
     display: flex;
     align-items: center;
-    gap: 8px;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    flex: 1;
-    min-width: 0;
-  }
-
-  .navbar-mobile-links::-webkit-scrollbar {
-    display: none;
-  }
-
-  .navbar-mobile-lang {
-    flex-shrink: 0;
+    justify-content: space-between;
+    width: 100%;
+    gap: 6px;
   }
 
   .nav-mobile-link {
-    font-size: 0.86rem;
+    flex: 1;
+    text-align: center;
+    font-size: 0.82rem;
     font-weight: 600;
     color: #475569;
-    padding: 7px 14px;
+    padding: 7px 6px;
     border-radius: var(--radius-pill);
     background: #f1f5f9;
     white-space: nowrap;
     text-decoration: none;
-    flex-shrink: 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .nav-mobile-link.active {
     background: var(--color-primary);
     color: #ffffff;
+  }
+}
+
+/* ── Telemóveis pequenos (≤ 390px — iPhone SE, Galaxy A, etc.) ── */
+@media (max-width: 390px) {
+  .navbar-container {
+    padding: 8px 12px;
+  }
+
+  .navbar-brand-logo-img {
+    width: 34px;
+    height: 34px;
+  }
+
+  .navbar-brand-name {
+    font-size: 0.9rem;
+  }
+
+  .navbar-mobile-nav {
+    padding: 5px 8px 7px;
+  }
+
+  .navbar-mobile-links {
+    gap: 4px;
+  }
+
+  .nav-mobile-link {
+    font-size: 0.72rem;
+    padding: 6px 4px;
+  }
+}
+
+/* ── Telemóveis muito pequenos (≤ 320px) ── */
+@media (max-width: 320px) {
+  .navbar-brand-name {
+    display: none;
+  }
+
+  .nav-mobile-link {
+    font-size: 0.68rem;
+    padding: 5px 3px;
   }
 }
