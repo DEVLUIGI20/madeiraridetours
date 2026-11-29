@@ -263,7 +263,7 @@ export const bookingService = {
         customer_phone: requestData.customer_phone || null,
         service_type: 'custom_tour',
         service_id: 'custom-tour',
-        service_name: `Tour Personalizado (${(requestData.selected_points || []).length} paragens: ${stopsText.slice(0, 50)}...)`,
+        service_name: `Tour Personalizado (${(requestData.selected_points || []).length} paragens: ${stopsText})`,
         booking_date: requestData.date || null,
         booking_time: 'A combinar',
         pickup_location: requestData.pickup_location || (requestData.selected_points && requestData.selected_points[0]) || 'A combinar',
@@ -272,6 +272,7 @@ export const bookingService = {
         payment_method: 'quote_request',
         payment_status: 'pending',
         status: 'pending',
+        notes: requestData.notes || null,
       };
 
       const { data, error } = await supabase
@@ -315,7 +316,7 @@ export const bookingService = {
           let stops = [];
           if (b.service_name && b.service_name.includes('paragens: ')) {
             const raw = b.service_name.split('paragens: ')[1] || '';
-            stops = raw.replace(/\.\.\.\)?$/, '').split(' → ');
+            stops = raw.replace(/\)$/, '').replace(/\.\.\.\)?$/, '').split(' → ').filter(Boolean);
           }
           return {
             id: b.id,
@@ -326,7 +327,7 @@ export const bookingService = {
             pickup_location: b.pickup_location || '',
             preferred_date: b.booking_date,
             passengers: b.passengers,
-            notes: b.service_name,
+            notes: b.notes || b.customer_notes || '',
             language: 'PT',
             status: b.status,
             created_at: b.created_at,
@@ -346,12 +347,23 @@ export const bookingService = {
    */
   async updateCustomTourStatus(id, newStatus) {
     try {
+      const { data: bookingData, error: bookingError } = await supabase
+        .from('bookings')
+        .update({ status: newStatus })
+        .eq('id', id)
+        .select()
+        .maybeSingle();
+
+      if (!bookingError && bookingData) {
+        return { success: true, data: bookingData };
+      }
+
       const { data, error } = await supabase
         .from('custom_tour_requests')
         .update({ status: newStatus, updated_at: new Date().toISOString() })
         .eq('id', id)
         .select()
-        .single();
+        .maybeSingle();
 
       if (error) throw error;
       return { success: true, data };

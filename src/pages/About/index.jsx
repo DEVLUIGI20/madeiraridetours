@@ -15,7 +15,6 @@ export default function About() {
       {/* ── Sub-Hero ── */}
       <section className="about-mockup-hero">
         <div className="about-hero-bg">
-          <ImagePlaceholder alt="Madeira Mountain Landscape" height="100%" />
           <div className="about-hero-overlay" />
         </div>
         <div className="about-hero-content container-constrained">
@@ -89,14 +88,6 @@ export default function About() {
                 <span>{currentLang === 'pt' ? 'Privado & Flexível' : 'Private & Flexible'}</span>
               </div>
             </div>
-          </div>
-
-          <div className="about-mockup-media">
-            <ImagePlaceholder
-              alt="Madeira Ride Tours driver and van"
-              aspectRatio="4/3"
-              label={currentLang === 'pt' ? 'A Nossa Equipa & Frota' : 'Our Team & Fleet'}
-            />
           </div>
         </div>
       </section>
@@ -185,10 +176,6 @@ export default function About() {
 
         <div className="about-fleet-grid">
           <div className="about-fleet-card">
-            <div className="about-fleet-media">
-              <ImagePlaceholder alt="Mercedes-Benz V-Class Private Transfer" aspectRatio="16/9" label={currentLang === 'pt' ? 'Carrinha Standard' : 'Private Standard Van'} />
-              <span className="about-fleet-badge">{currentLang === 'pt' ? 'Popular' : 'Popular'}</span>
-            </div>
             <div className="about-fleet-body">
               <h3>{currentLang === 'pt' ? 'Viatura Standard (Até 4 Pax)' : 'Private Standard Van'}</h3>
               <p>
@@ -205,10 +192,6 @@ export default function About() {
             </div>
           </div>
           <div className="about-fleet-card">
-            <div className="about-fleet-media">
-              <ImagePlaceholder alt="Mercedes-Benz Sprinter Group Transfer" aspectRatio="16/9" label={currentLang === 'pt' ? 'Carrinha Familiar Executiva' : 'Executive Family Van'} />
-              <span className="about-fleet-badge">{currentLang === 'pt' ? 'Espaçosa' : 'Spacious'}</span>
-            </div>
             <div className="about-fleet-body">
               <h3>{currentLang === 'pt' ? 'Viatura Executiva (Até 8 Pax)' : 'Executive Family Van'}</h3>
               <p>

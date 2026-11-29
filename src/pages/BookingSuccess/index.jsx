@@ -73,6 +73,9 @@ export default function BookingSuccess() {
   const totalAmount = booking?.total_amount ? `€${booking.total_amount}` : 'Confirmado';
   const passengers = booking?.passengers || 1;
   const flightNumber = booking?.flight_number;
+  const ponchaStop = booking?.poncha_stop;
+  const ponchaLocation = booking?.poncha_location;
+  const bookingNotes = booking?.notes;
   const tripType = booking?.trip_type;
   const returnDate = booking?.return_date;
   const returnTime = booking?.return_time;
@@ -113,6 +116,8 @@ export default function BookingSuccess() {
       passengers: 'Passageiros',
       paxUnit: (n) => `${n} ${n === 1 ? 'passageiro' : 'passageiros'}`,
       flightNumber: 'Número de Voo',
+      ponchaLabel: '🍹 Paragem para Poncha',
+      notesLabel: 'Notas do Cliente',
       paymentMethod: 'Método de Pagamento',
       cardPayment: 'Cartão de Crédito / Débito',
       totalVal: 'Valor Total',
@@ -145,6 +150,8 @@ export default function BookingSuccess() {
       passengers: 'Passengers',
       paxUnit: (n) => `${n} ${n === 1 ? 'passenger' : 'passengers'}`,
       flightNumber: 'Flight Number',
+      ponchaLabel: '🍹 Poncha Stop',
+      notesLabel: 'Client Notes',
       paymentMethod: 'Payment Method',
       cardPayment: 'Credit / Debit Card',
       totalVal: 'Total Amount',
@@ -177,6 +184,8 @@ export default function BookingSuccess() {
       passengers: 'Passagiere',
       paxUnit: (n) => `${n} ${n === 1 ? 'Passagier' : 'Passagiere'}`,
       flightNumber: 'Flugnummer',
+      ponchaLabel: '🍹 Poncha-Pause',
+      notesLabel: 'Kundennotizen',
       paymentMethod: 'Zahlungsmethode',
       cardPayment: 'Kredit- / Debitkarte',
       totalVal: 'Gesamtbetrag',
@@ -209,6 +218,8 @@ export default function BookingSuccess() {
       passengers: 'Passagers',
       paxUnit: (n) => `${n} ${n === 1 ? 'passager' : 'passagers'}`,
       flightNumber: 'Numéro de vol',
+      ponchaLabel: '🍹 Arrêt Poncha',
+      notesLabel: 'Notes du Client',
       paymentMethod: 'Mode de paiement',
       cardPayment: 'Carte Bancaire',
       totalVal: 'Montant Total',
@@ -241,6 +252,8 @@ export default function BookingSuccess() {
       passengers: 'Pasajeros',
       paxUnit: (n) => `${n} ${n === 1 ? 'pasajero' : 'pasajeros'}`,
       flightNumber: 'Número de Vuelo',
+      ponchaLabel: '🍹 Parada Poncha',
+      notesLabel: 'Notas del Cliente',
       paymentMethod: 'Método de Pago',
       cardPayment: 'Tarjeta de Crédito / Débito',
       totalVal: 'Importe Total',
@@ -402,6 +415,18 @@ export default function BookingSuccess() {
                 <div className="voucher-item">
                   <span className="voucher-item-label">{vT.flightNumber}</span>
                   <span className="voucher-item-value">✈️ {flightNumber}</span>
+                </div>
+              ) : null}
+              {ponchaStop ? (
+                <div className="voucher-item">
+                  <span className="voucher-item-label">{vT.ponchaLabel}</span>
+                  <span className="voucher-item-value">{ponchaLocation || '—'}</span>
+                </div>
+              ) : null}
+              {bookingNotes ? (
+                <div className="voucher-item">
+                  <span className="voucher-item-label">{vT.notesLabel}</span>
+                  <span className="voucher-item-value" style={{ fontStyle: 'italic' }}>{bookingNotes}</span>
                 </div>
               ) : null}
               <div className="voucher-item">

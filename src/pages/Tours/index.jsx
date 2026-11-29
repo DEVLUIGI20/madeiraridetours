@@ -14,12 +14,12 @@ export default function Tours() {
     currentLang === 'pt'
       ? 'Passeios Privados na Madeira — Experiências e Excursões'
       : currentLang === 'de'
-      ? 'Private Touren auf Madeira — Erlebnisse & Ausflüge'
-      : currentLang === 'fr'
-      ? 'Circuits Privés à Madère — Expériences & Excursions'
-      : currentLang === 'es'
-      ? 'Tours Privados en Madeira — Experiencias y Excursiones'
-      : 'Private Tours in Madeira — Experiences & Excursions',
+        ? 'Private Touren auf Madeira — Erlebnisse & Ausflüge'
+        : currentLang === 'fr'
+          ? 'Circuits Privés à Madère — Expériences & Excursions'
+          : currentLang === 'es'
+            ? 'Tours Privados en Madeira — Experiencias y Excursiones'
+            : 'Private Tours in Madeira — Experiences & Excursions',
     currentLang === 'pt'
       ? 'Conheça as melhores excursões privadas na Madeira: Tour Oeste, Tour Este, Fanal e levadas guiadas.'
       : 'Discover the best private tours in Madeira: West Tour, East Tour, Fanal and guided levada walks.'
@@ -101,12 +101,12 @@ export default function Tours() {
             {currentLang === 'pt'
               ? 'Descubra as paisagens deslumbrantes da Madeira com motoristas locais certificados.'
               : currentLang === 'de'
-              ? 'Entdecken Sie atemberaubende Landschaften Madeiras mit zertifizierten lokalen Fahrern.'
-              : currentLang === 'fr'
-              ? 'Découvrez les paysages spectaculaires de Madère avec des chauffeurs locaux certifiés.'
-              : currentLang === 'es'
-              ? 'Descubra los impresionantes paisajes de Madeira con conductores locales certificados.'
-              : 'Discover Madeira breathtaking landscapes with certified local drivers.'}
+                ? 'Entdecken Sie atemberaubende Landschaften Madeiras mit zertifizierten lokalen Fahrern.'
+                : currentLang === 'fr'
+                  ? 'Découvrez les paysages spectaculaires de Madère avec des chauffeurs locaux certifiés.'
+                  : currentLang === 'es'
+                    ? 'Descubra los impresionantes paisajes de Madeira con conductores locales certificados.'
+                    : 'Discover Madeira breathtaking landscapes with certified local drivers.'}
           </p>
         </div>
       </section>
@@ -124,28 +124,6 @@ export default function Tours() {
               {getCategoryLabel(cat)}
             </button>
           ))}
-        </div>
-
-        <div className="tours-sort-box">
-          <label htmlFor="tours-sort" className="sort-label">
-            {currentLang === 'pt' ? 'Ordenar por:' : currentLang === 'de' ? 'Sortieren nach:' : currentLang === 'fr' ? 'Trier par:' : currentLang === 'es' ? 'Ordenar por:' : 'Sort by:'}
-          </label>
-          <select
-            id="tours-sort"
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value)}
-            className="sort-select"
-          >
-            <option value="popular">
-              {currentLang === 'pt' ? 'Mais Populares' : currentLang === 'de' ? 'Beliebtheit' : currentLang === 'fr' ? 'Populaires' : currentLang === 'es' ? 'Más Populares' : 'Popular'}
-            </option>
-            <option value="price-low">
-              {currentLang === 'pt' ? 'Preço: Menor para Maior' : currentLang === 'de' ? 'Preis: Niedrig bis Hoch' : currentLang === 'fr' ? 'Prix: Croissant' : currentLang === 'es' ? 'Precio: Menor a Mayor' : 'Price: Low to High'}
-            </option>
-            <option value="price-high">
-              {currentLang === 'pt' ? 'Preço: Maior para Menor' : currentLang === 'de' ? 'Preis: Hoch bis Niedrig' : currentLang === 'fr' ? 'Prix: Décroissant' : currentLang === 'es' ? 'Precio: Mayor a Menor' : 'Price: High to Low'}
-            </option>
-          </select>
         </div>
       </section>
 

@@ -342,12 +342,14 @@ export const TOURS_DATA = [
     highlights: [
       'Paisagens semidesérticas únicas na Madeira',
       'Vistas do Atlântico Norte e Sul em simultâneo',
+      'Zip Line e Baloiço panorâmico',
       'Possibilidade de mergulho no Cais do Sardinha',
       'Transporte privado direto de ida e volta',
     ],
     highlightsEn: [
       'Unique semi-arid volcanic landscapes',
       'Simultaneous views of North and South Atlantic',
+      'Zip Line & panoramic Swing',
       'Opportunity for a swim at Cais do Sardinha',
       'Direct private round-trip transport',
     ],
@@ -356,18 +358,21 @@ export const TOURS_DATA = [
       'Gleichzeitiger Blick auf Nord- und Südatlantik',
       'Bademöglichkeit am Cais do Sardinha',
       'Direkter privater Hin- und Rücktransfer',
+      'Zip-Line & Panoramaschaukel',
     ],
     highlightsFr: [
       'Paysages volcaniques semi-arides exceptionnels',
       'Vues simultanées sur l\'Atlantique nord et sud',
       'Possibilité de baignade au Cais do Sardinha',
       'Transport privé direct aller-retour',
+      'Tyrolienne (Zip Line) et Balançoire panoramique',
     ],
     highlightsEs: [
       'Paisajes volcánicos semidesérticos únicos',
       'Vistas simultáneas del Atlántico norte y sur',
       'Oportunidad de bañarse en Cais do Sardinha',
       'Transporte privado directo de ida y vuelta',
+      'Tirolina (Zip Line) y Columpio panorámico',
     ],
     itinerary: [
       { time: '09:00', title: 'Recolha no Alojamento', titlePt: 'Recolha no Alojamento', titleEn: 'Hotel Pick-up', titleDe: 'Abholung vom Hotel', titleFr: 'Prise en charge à l\'hôtel', titleEs: 'Recogida en el Alojamiento', desc: 'Recolha no hotel ou alojamento e viagem até à Ponta de São Lourenço.', descPt: 'Recolha no hotel ou alojamento e viagem até à Ponta de São Lourenço.', descEn: 'Direct pick-up from your accommodation and drive to eastern Madeira.', descDe: 'Direkte Abholung von Ihrer Unterkunft und Fahrt nach São Lourenço.', descFr: 'Prise en charge à votre hébergement et trajet vers l\'est.', descEs: 'Recogida en su alojamiento y viaje al extremo este.' },

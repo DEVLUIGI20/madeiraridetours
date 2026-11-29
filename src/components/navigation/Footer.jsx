@@ -148,7 +148,7 @@ export default function Footer() {
       <div className="mockup-footer-bottom">
         <div className="m-footer-bottom-container">
           <p className="m-bottom-copy">
-            &copy; {CURRENT_YEAR} MadeiraRideTours. All rights reserved.
+            &copy; {CURRENT_YEAR} MadeiraRideTours · Nowtaxi!, Lda · NIPC 517 954 796 · Caminho do Ribeiro Real 40
           </p>
           <p className="m-bottom-powered">
             Powered by{' '}

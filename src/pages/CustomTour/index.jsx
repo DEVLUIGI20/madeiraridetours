@@ -17,6 +17,20 @@ const ISLAND_POINTS = [
   { id: 'sao-lourenco', lat: 32.7431, lng: -16.7028, name: 'Ponta de São Lourenço', namePt: 'Ponta de São Lourenço', desc: 'Dragon tail peninsula', descPt: 'Península vulcânica este' },
   { id: 'curral-das-freiras', lat: 32.7200, lng: -16.9667, name: "Nun's Valley (Curral das Freiras)", namePt: 'Curral das Freiras', desc: 'Deep volcanic valley', descPt: 'Vale profundo rodeado por montanhas' },
   { id: 'seixal', lat: 32.8222, lng: -17.1083, name: 'Seixal Black Sand Beach', namePt: 'Praia de Areia Preta do Seixal', desc: 'Emerald cliffs & waterfalls', descPt: 'Praia negra e cascata do Véu da Noiva' },
+  { id: 'ribeira-brava', lat: 32.6717, lng: -17.0647, name: 'Ribeira Brava', namePt: 'Ribeira Brava', desc: 'Coastal village & promenade', descPt: 'Vila costeira e passeio marítimo' },
+  { id: 'ponta-do-sol', lat: 32.6811, lng: -17.1025, name: 'Ponta do Sol', namePt: 'Ponta do Sol', desc: 'Sunniest village on the island', descPt: 'A vila mais ensolarada da ilha' },
+  { id: 'calheta', lat: 32.7197, lng: -17.1753, name: 'Calheta', namePt: 'Calheta', desc: 'Golden sand beach & marina', descPt: 'Praia de areia dourada e marina' },
+  { id: 'paul-do-mar', lat: 32.7556, lng: -17.2275, name: 'Paul do Mar', namePt: 'Paul do Mar', desc: 'Traditional fishing village & surf', descPt: 'Aldeia piscatória tradicional' },
+  { id: 'ponta-do-pargo', lat: 32.8139, lng: -17.2625, name: 'Ponta do Pargo', namePt: 'Ponta do Pargo', desc: 'Westernmost lighthouse & cliffs', descPt: 'Farol mais ocidental da Madeira' },
+  { id: 'achadas-da-cruz', lat: 32.8489, lng: -17.2114, name: 'Achadas da Cruz Cable Car', namePt: 'Achadas da Cruz (Teleférico)', desc: 'Dramatic cliff cable car', descPt: 'Teleférico sobre as falésias do norte' },
+  { id: 'ribeira-da-janela', lat: 32.8475, lng: -17.1558, name: 'Ribeira da Janela', namePt: 'Ribeira da Janela', desc: 'Iconic sea rock formations', descPt: 'Ilhéus e paisagem atlântica' },
+  { id: 'sao-vicente', lat: 32.8022, lng: -17.0439, name: 'São Vicente', namePt: 'São Vicente', desc: 'Lush north valley & caves', descPt: 'Vale verdejante na costa norte' },
+  { id: 'serra-de-agua', lat: 32.7289, lng: -17.0222, name: 'Serra de Água (Poncha)', namePt: 'Serra de Água (Poncha)', desc: 'Mountain valley & traditional Poncha', descPt: 'Vale de montanha e Poncha tradicional' },
+  { id: 'camara-de-lobos', lat: 32.6486, lng: -16.9767, name: 'Câmara de Lobos', namePt: 'Câmara de Lobos', desc: 'Colourful fishing bay', descPt: 'Baía piscatória e barcos típicos' },
+  { id: 'porto-da-cruz', lat: 32.7736, lng: -16.8278, name: 'Porto da Cruz', namePt: 'Porto da Cruz', desc: 'Rum distillery & Eagle Rock', descPt: 'Engenho de rum e Penha d’Águia' },
+  { id: 'machico', lat: 32.7192, lng: -16.7664, name: 'Machico', namePt: 'Machico', desc: 'Historic bay & sandy beach', descPt: 'Baía histórica e praia de areia' },
+  { id: 'santa-cruz', lat: 32.6883, lng: -16.7917, name: 'Santa Cruz', namePt: 'Santa Cruz', desc: 'Coastal promenade & historic centre', descPt: 'Passeio marítimo e centro histórico' },
+  { id: 'canico-cristo-rei', lat: 32.6392, lng: -16.8511, name: 'Caniço (Cristo Rei)', namePt: 'Caniço (Cristo Rei)', desc: 'Garajau viewpoint & statue', descPt: 'Miradouro do Garajau e Cristo Rei' },
 ];
 
 export default function CustomTour() {

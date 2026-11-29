@@ -82,12 +82,12 @@ export default function Transfers() {
     currentLang === 'pt'
       ? 'Transfers & Aventuras na Ilha da Madeira'
       : currentLang === 'de'
-      ? 'Transfers & Abenteuer auf der Insel Madeira'
-      : currentLang === 'fr'
-      ? 'Transferts & Aventures sur l’île de Madère'
-      : currentLang === 'es'
-      ? 'Traslados y Aventuras en la Isla de Madeira'
-      : 'Transfers & Adventures in Madeira Island',
+        ? 'Transfers & Abenteuer auf der Insel Madeira'
+        : currentLang === 'fr'
+          ? 'Transferts & Aventures sur l’île de Madère'
+          : currentLang === 'es'
+            ? 'Traslados y Aventuras en la Isla de Madeira'
+            : 'Transfers & Adventures in Madeira Island',
     currentLang === 'pt'
       ? 'Transfers para levadas, Pico do Areeiro, Fanal e aeroporto FNC. Viatura privada até 8 passageiros.'
       : 'Transfers to levadas, Pico do Areeiro, Fanal and airport FNC. Private vehicle up to 8 passengers.'
@@ -102,6 +102,8 @@ export default function Transfers() {
   const [date, setDate] = useState('');
   const [selectedTimeSlot, setSelectedTimeSlot] = useState('');
   const [groupSize, setGroupSize] = useState('4');
+  const [ponchaStop, setPonchaStop] = useState(false);
+  const [ponchaLocation, setPonchaLocation] = useState('');
   const [locations, setLocations] = useState(AIRPORT_TRANSFER_LOCATIONS);
   const [blockedDates, setBlockedDates] = useState([]);
 
@@ -170,6 +172,7 @@ export default function Transfers() {
       pax: groupSize === '4' ? '4' : '8',
       price: currentPrice.toString(),
       duration: selectedAdventure.duration,
+      ...(ponchaStop && { ponchaStop: 'true', ponchaLocation: ponchaLocation.trim() }),
     });
 
     navigate(`/booking?${queryParams.toString()}`);
@@ -195,12 +198,12 @@ export default function Transfers() {
             {currentLang === 'pt'
               ? 'Excursões privadas na ilha, miradouros panorâmicos e transfers porta a porta.'
               : currentLang === 'de'
-              ? 'Private Inselausflüge, Touren zu Aussichtspunkten & Tür-zu-Tür-Hoteltransfers.'
-              : currentLang === 'fr'
-              ? 'Excursions privées sur l’île, visites de belvédères et transferts porte-à-porte.'
-              : currentLang === 'es'
-              ? 'Excursiones privadas por la isla, miradores panorámicos y traslados puerta a puerta.'
-              : 'Private island excursions, scenic viewpoint tours & door-to-door hotel transfers.'}
+                ? 'Private Inselausflüge, Touren zu Aussichtspunkten & Tür-zu-Tür-Hoteltransfers.'
+                : currentLang === 'fr'
+                  ? 'Excursions privées sur l’île, visites de belvédères et transferts porte-à-porte.'
+                  : currentLang === 'es'
+                    ? 'Excursiones privadas por la isla, miradores panorámicos y traslados puerta a puerta.'
+                    : 'Private island excursions, scenic viewpoint tours & door-to-door hotel transfers.'}
           </p>
         </div>
       </section>
@@ -277,8 +280,8 @@ export default function Transfers() {
                   {/* Shift / Pick-up Time Options */}
                   <div className="transfer-form-group">
                     <span className="transfer-form-label">
-                      {selectedAdventure.isHalfDay 
-                        ? (currentLang === 'pt' ? 'Hora de Partida (Escolha o Turno)' : 'Departure Time (Choose Shift)') 
+                      {selectedAdventure.isHalfDay
+                        ? (currentLang === 'pt' ? 'Hora de Partida (Escolha o Turno)' : 'Departure Time (Choose Shift)')
                         : (currentLang === 'pt' ? 'Hora de Partida' : 'Departure Time')}
                     </span>
 
@@ -338,8 +341,8 @@ export default function Transfers() {
                   <div className="selected-adv-highlights">
                     <span className="highlights-label">{currentLang === 'pt' ? 'Logística de Recolha:' : 'Pick-up Logistics:'}</span>
                     <p className="adv-pickup-desc">
-                      {currentLang === 'pt' 
-                        ? `Recolha direta no seu hotel ou alojamento em ${pickupLoc.name}` 
+                      {currentLang === 'pt'
+                        ? `Recolha direta no seu hotel ou alojamento em ${pickupLoc.name}`
                         : `Direct pick-up at your Hotel / Accommodation in ${pickupLoc.name}`}
                     </p>
 
@@ -353,6 +356,38 @@ export default function Transfers() {
                         {currentLang === 'pt' ? 'Ver Paragens →' : 'View Stops →'}
                       </button>
                     </div>
+                  </div>
+
+                  {/* Poncha Stop Option */}
+                  <div className="poncha-stop-block">
+                    <label className="poncha-toggle-label">
+                      <input
+                        type="checkbox"
+                        checked={ponchaStop}
+                        onChange={(e) => { setPonchaStop(e.target.checked); if (!e.target.checked) setPonchaLocation(''); }}
+                      />
+                      <span>
+                        {currentLang === 'pt' ? '🍹 Paragem para Poncha (opcional)' :
+                         currentLang === 'de' ? '🍹 Poncha-Pause (optional)' :
+                         currentLang === 'fr' ? '🍹 Arrêt Poncha (optionnel)' :
+                         '🍹 Poncha Stop (optional)'}
+                      </span>
+                    </label>
+                    {ponchaStop && (
+                      <input
+                        type="text"
+                        className="poncha-location-input"
+                        placeholder={
+                          currentLang === 'pt' ? 'Onde quer parar? (ex: Câmara de Lobos)' :
+                          currentLang === 'de' ? 'Wo möchten Sie stoppen? (z.B. Câmara de Lobos)' :
+                          currentLang === 'fr' ? 'Où voulez-vous vous arrêter ? (ex : Câmara de Lobos)' :
+                          'Where do you want to stop? (e.g. Câmara de Lobos)'
+                        }
+                        value={ponchaLocation}
+                        onChange={(e) => setPonchaLocation(e.target.value)}
+                        maxLength={80}
+                      />
+                    )}
                   </div>
 
                   <div className="transfer-estimate-row">
@@ -376,8 +411,8 @@ export default function Transfers() {
                   {currentLang === 'pt'
                     ? 'Escolha uma das excursões nos cartões ao lado para ver detalhes, configurar horários de recolha e prosseguir para a reserva.'
                     : currentLang === 'de'
-                    ? 'Wählen Sie einen Ausflug aus den Karten rechts, um Details zu sehen und zu buchen.'
-                    : 'Choose one of the island excursions from the cards on the right to view details, configure pick-up times, and proceed to booking.'}
+                      ? 'Wählen Sie einen Ausflug aus den Karten rechts, um Details zu sehen und zu buchen.'
+                      : 'Choose one of the island excursions from the cards on the right to view details, configure pick-up times, and proceed to booking.'}
                 </p>
                 <div className="empty-selection-hint">
                   <span>👉 {currentLang === 'pt' ? 'Clique em' : 'Click'} <strong>"{currentLang === 'pt' ? 'Reservar' : 'Book'}"</strong> {currentLang === 'pt' ? 'num cartão para começar' : 'on any card to start'}</span>
@@ -585,16 +620,7 @@ export default function Transfers() {
               </div>
 
               <div className="modal-footer">
-                <div className="modal-price-col">
-                  <div className="modal-price-row">
-                    <span className="pax-tag">1–4 {passengersLabel}:</span>
-                    <strong className="pax-val">{modalAdventure.price4}€</strong>
-                  </div>
-                  <div className="modal-price-row">
-                    <span className="pax-tag">5–8 {passengersLabel}:</span>
-                    <strong className="pax-val">{modalAdventure.price8}€</strong>
-                  </div>
-                </div>
+                <div className="modal-price-col"></div>
                 <button
                   type="button"
                   className="modal-select-cta"

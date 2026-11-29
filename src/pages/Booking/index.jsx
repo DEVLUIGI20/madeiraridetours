@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { useBooking } from '../../context/BookingContext';
 import { TOURS_DATA } from '../../constants/toursCatalog';
 import { MOUNTAIN_TRANSFERS_CATALOG, AIRPORT_TRANSFER_LOCATIONS, MADEIRA_ADVENTURES } from '../../constants/transfersCatalog';
@@ -212,6 +212,8 @@ export default function Booking() {
   const dropoffParam = searchParams.get('dropoff') || '';
   const pickupParam = searchParams.get('pickup') || '';
   const priceParam = searchParams.get('price') || '';
+  const ponchaStopParam = searchParams.get('ponchaStop') === 'true';
+  const ponchaLocationParam = searchParams.get('ponchaLocation') || '';
 
   const { booking, markPendingPayment } = useBooking();
   const [locations, setLocations] = useState(AIRPORT_TRANSFER_LOCATIONS);
@@ -342,6 +344,7 @@ export default function Booking() {
         destination: title,
         duration: tour.duration,
         highlights: tour.highlights,
+        itinerary: tour.itinerary || [],
         totalCalculatedPrice: calculatedPrice,
         image: resolveImage(tour.image),
       };
@@ -359,6 +362,7 @@ export default function Booking() {
       destination: defaultTitle,
       duration: defaultTour.duration,
       highlights: defaultTour.highlights,
+      itinerary: defaultTour.itinerary || [],
       totalCalculatedPrice: defaultTour.price || 90,
       image: resolveImage(defaultTour.image),
     };
@@ -372,11 +376,13 @@ export default function Booking() {
   const [pickupAddress, setPickupAddress] = useState(initialPickup);
   const [pickupZoneParam] = useState(pickupParam || '');
   const [flightNumber, setFlightNumber] = useState('');
+  const [customerNotes, setCustomerNotes] = useState('');
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState(
     booking.paymentMethod || PAYMENT_METHOD.STRIPE_CARD
   );
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
 
   // Dynamic values
   const [passengers, setPassengers] = useState(Number(paxParam) || booking.passengers || 2);
@@ -466,6 +472,11 @@ export default function Booking() {
     if (!isValidPhone(phone)) {
       errs.phone = currentLang === 'pt' ? 'Por favor indique um contacto telefónico válido.' : 'Please enter a valid phone number.';
     }
+    if (!acceptedTerms) {
+      errs.acceptedTerms = currentLang === 'pt'
+        ? 'Deve tomar conhecimento e aceitar os Termos e Condições para concluir a reserva.'
+        : 'You must read and accept the Terms and Conditions to complete your booking.';
+    }
     setErrors(errs);
     return Object.keys(errs).length === 0;
   }
@@ -509,6 +520,9 @@ export default function Booking() {
         total_amount_eur: Number(totalPrice),
         payment_method: selectedPaymentMethod,
         language: currentLang || 'en',
+        poncha_stop: ponchaStopParam,
+        poncha_location: ponchaStopParam ? ponchaLocationParam : null,
+        notes: customerNotes ? sanitizeText(customerNotes) : null,
       };
 
       if (selectedPaymentMethod === PAYMENT_METHOD.PAYPAL) {
@@ -626,6 +640,35 @@ export default function Booking() {
                   <div className="itinerary-roundtrip-badge">
                     <span className="rt-icon">⇄</span>
                     <span>{bT.roundTripIncluded(formattedReturnDate)}</span>
+                  </div>
+                )}
+
+                {Array.isArray(currentService.itinerary) && currentService.itinerary.length > 0 && (
+                  <div style={{ marginTop: '14px', paddingTop: '14px', borderTop: '1px solid #e2e8f0' }}>
+                    <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                      {currentService.itinerary.map((step, idx) => {
+                        const stepTitle =
+                          currentLang === 'pt' ? (step.titlePt || step.title) :
+                          currentLang === 'de' ? (step.titleDe || step.titleEn || step.title) :
+                          currentLang === 'fr' ? (step.titleFr || step.titleEn || step.title) :
+                          currentLang === 'es' ? (step.titleEs || step.titleEn || step.title) :
+                          (step.titleEn || step.title);
+                        const stepDesc =
+                          currentLang === 'pt' ? (step.descPt || step.desc) :
+                          currentLang === 'de' ? (step.descDe || step.descEn || step.desc) :
+                          currentLang === 'fr' ? (step.descFr || step.descEn || step.desc) :
+                          currentLang === 'es' ? (step.descEs || step.descEn || step.desc) :
+                          (step.descEn || step.desc);
+                        return (
+                          <li key={idx} style={{ fontSize: '0.84rem', color: '#334155', lineHeight: 1.4 }}>
+                            <strong style={{ color: '#0f172a' }}>
+                              {step.time ? `${step.time} — ` : `${idx + 1}. `}{stepTitle}
+                            </strong>
+                            {stepDesc && <div style={{ color: '#64748b', marginTop: '2px' }}>{stepDesc}</div>}
+                          </li>
+                        );
+                      })}
+                    </ul>
                   </div>
                 )}
               </div>
@@ -757,6 +800,33 @@ export default function Booking() {
                 </div>
               )}
 
+              {/* Additional Notes */}
+              <div className="form-group">
+                <label htmlFor="customerNotes" className="form-label">
+                  {currentLang === 'pt' ? 'Notas Adicionais (opcional)' :
+                   currentLang === 'de' ? 'Zusätzliche Hinweise (optional)' :
+                   currentLang === 'fr' ? 'Notes supplémentaires (optionnel)' :
+                   currentLang === 'es' ? 'Notas adicionales (opcional)' :
+                   'Additional Notes (optional)'}
+                </label>
+                <textarea
+                  id="customerNotes"
+                  className="form-input"
+                  rows={3}
+                  placeholder={
+                    currentLang === 'pt' ? 'Requisitos especiais, horário preferido, paragem para Poncha, etc.' :
+                    currentLang === 'de' ? 'Besondere Wünsche, bevorzugte Zeit, Poncha-Pause, usw.' :
+                    currentLang === 'fr' ? 'Exigences spéciales, heure préférée, arrêt Poncha, etc.' :
+                    currentLang === 'es' ? 'Requisitos especiales, horario preferido, parada Poncha, etc.' :
+                    'Special requirements, preferred time, Poncha stop location, etc.'
+                  }
+                  value={customerNotes}
+                  onChange={(e) => setCustomerNotes(e.target.value)}
+                  maxLength={500}
+                  style={{ resize: 'vertical', minHeight: '72px' }}
+                />
+              </div>
+
               {/* Payment Method Selector */}
               <div className="payment-method-section">
                 <h3 className="section-subheading">{bT.paymentMethod}</h3>
@@ -804,6 +874,53 @@ export default function Booking() {
                     <span className="paypal-logo-text">PayPal</span>
                   </label>
                 </div>
+              </div>
+
+              {/* Mandatory Terms & Conditions Acceptance (not pre-selected) */}
+              <div style={{ marginBottom: '16px' }}>
+                <label style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', cursor: 'pointer', fontSize: '0.88rem', color: '#334155', lineHeight: 1.45 }}>
+                  <input
+                    type="checkbox"
+                    checked={acceptedTerms}
+                    onChange={(e) => {
+                      setAcceptedTerms(e.target.checked);
+                      if (errors.acceptedTerms) {
+                        setErrors((prev) => ({ ...prev, acceptedTerms: undefined }));
+                      }
+                    }}
+                    style={{ marginTop: '3px', width: '16px', height: '16px', flexShrink: 0, accentColor: 'var(--color-primary)' }}
+                  />
+                  <span>
+                    {currentLang === 'pt' ? (
+                      <>
+                        Declaro que tomei conhecimento e aceito os{' '}
+                        <Link to="/terms" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-primary)', fontWeight: 600, textDecoration: 'underline' }}>
+                          Termos e Condições
+                        </Link>{' '}
+                        e a{' '}
+                        <Link to="/privacy" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-primary)', fontWeight: 600, textDecoration: 'underline' }}>
+                          Política de Privacidade
+                        </Link>.
+                      </>
+                    ) : (
+                      <>
+                        I confirm that I have read and accept the{' '}
+                        <Link to="/terms" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-primary)', fontWeight: 600, textDecoration: 'underline' }}>
+                          Terms &amp; Conditions
+                        </Link>{' '}
+                        and{' '}
+                        <Link to="/privacy" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-primary)', fontWeight: 600, textDecoration: 'underline' }}>
+                          Privacy Policy
+                        </Link>.
+                      </>
+                    )}
+                  </span>
+                </label>
+                {errors.acceptedTerms && (
+                  <p style={{ color: '#dc2626', fontSize: '0.82rem', fontWeight: 600, marginTop: '6px' }}>
+                    {errors.acceptedTerms}
+                  </p>
+                )}
               </div>
 
               {errors.submit && (

@@ -76,6 +76,9 @@ export const paymentService = {
           service_id: booking.service_id,
           service_type: booking.service_type,
           language: booking.language || 'en',
+          poncha_stop: booking.poncha_stop || false,
+          poncha_location: booking.poncha_location || null,
+          notes: booking.notes || null,
         }));
       } catch (storageErr) {
         console.warn('[paymentService] Failed to cache voucher locally:', storageErr);
@@ -120,6 +123,10 @@ export const paymentService = {
           payment_method: booking.payment_method || 'stripe_card',
           payment_status: 'pending',
           status: 'pending',
+          notes: [
+            booking.notes || '',
+            booking.poncha_stop ? `Poncha: ${booking.poncha_location || 'local a definir'}` : '',
+          ].filter(Boolean).join(' | ') || null,
         });
         // Trigger automated confirmation email via Resend
         try {

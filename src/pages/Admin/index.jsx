@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { supabase } from '../../lib/supabase';
 import { bookingService } from '../../services/bookingService';
 import './Admin.css';
@@ -91,6 +91,7 @@ export default function Admin() {
   const todayDateStr = useMemo(() => new Date().toISOString().split('T')[0], []);
   const [bookings, setBookings] = useState([]);
   const [customTourRequests, setCustomTourRequests] = useState([]);
+  const [expandedCustomTour, setExpandedCustomTour] = useState(null); // { id, top, left }
   const [summary, setSummary] = useState({
     total: 0,
     confirmed: 0,
@@ -106,6 +107,9 @@ export default function Admin() {
   const [blockedDates, setBlockedDates] = useState([]);
   const [newBlockedDate, setNewBlockedDate] = useState('');
   const [loading, setLoading] = useState(true);
+  const [lastRefresh, setLastRefresh] = useState(null);
+  const [refreshing, setRefreshing] = useState(false);
+  const fetchDataRef = useRef(null);
 
   // Active view: 'dashboard' | 'bookings' | 'custom-tours' | 'customers' | 'blocked-dates'
   const [activeMenu, setActiveMenu] = useState('dashboard');
@@ -127,6 +131,7 @@ export default function Admin() {
 
     async function fetchData(silent = false) {
       if (!silent) setLoading(true);
+      else setRefreshing(true);
       const [bookingsRes, summaryRes, blockedRes, customToursRes] = await Promise.all([
         bookingService.getAllBookings(),
         bookingService.getBookingSummary(),
@@ -139,17 +144,21 @@ export default function Admin() {
         if (summaryRes.success) setSummary(summaryRes.summary);
         if (blockedRes.success) setBlockedDates(blockedRes.data);
         if (customToursRes.success) setCustomTourRequests(customToursRes.data);
+        setLastRefresh(new Date());
         if (!silent) setLoading(false);
+        setRefreshing(false);
       }
     }
+
+    fetchDataRef.current = fetchData;
 
     // Initial load
     fetchData(false);
 
-    // Auto-refresh every 10 seconds smoothly in the background
+    // Auto-refresh every 30 seconds smoothly in the background
     const interval = setInterval(() => {
       fetchData(true);
-    }, 10000);
+    }, 30000);
 
     return () => {
       ignore = true;
@@ -363,7 +372,24 @@ export default function Admin() {
             </h1>
           </div>
 
-          <div className="vip-topbar-right"></div>
+          <div className="vip-topbar-right">
+            <div className="vip-refresh-bar">
+              {lastRefresh && (
+                <span className="vip-refresh-time">
+                  {refreshing ? '🔄 A atualizar...' : `✓ Atualizado às ${lastRefresh.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`}
+                </span>
+              )}
+              <button
+                type="button"
+                className={`vip-refresh-btn ${refreshing ? 'spinning' : ''}`}
+                title="Atualizar dados agora"
+                onClick={() => { if (fetchDataRef.current) fetchDataRef.current(true); }}
+                disabled={refreshing}
+              >
+                ↻
+              </button>
+            </div>
+          </div>
         </header>
 
         {/* ═════════════════════════════════════════════════════
@@ -484,7 +510,92 @@ export default function Admin() {
                           <div className="vip-sub">{b.customer?.phone || b.customer_phone || ''}</div>
                         </td>
                         <td>
-                          <span className="vip-service-pill">{b.service_name || b.service_type}</span>
+                          {b.service_name && b.service_name.includes('paragens: ') ? (() => {
+                            const raw = b.service_name.split('paragens: ')[1] || '';
+                            const points = raw.replace(/\)$/, '').replace(/\.\.\.\)?$/, '').split(' → ').filter(Boolean);
+                            const dropKey = `dash-${b.id}`;
+                            const isExpanded = expandedCustomTour?.id === dropKey;
+                            return (
+                              <div style={{ position: 'relative', display: 'inline-block' }}>
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    if (isExpanded) {
+                                      setExpandedCustomTour(null);
+                                    } else {
+                                      const rect = e.currentTarget.getBoundingClientRect();
+                                      setExpandedCustomTour({
+                                        id: dropKey,
+                                        top: rect.bottom + 6,
+                                        left: rect.left,
+                                      });
+                                    }
+                                  }}
+                                  style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '8px',
+                                    padding: '6px 12px',
+                                    background: isExpanded ? '#0f172a' : '#ffffff',
+                                    color: isExpanded ? '#ffffff' : '#0f172a',
+                                    border: `1px solid ${isExpanded ? '#0f172a' : '#cbd5e1'}`,
+                                    borderRadius: '8px',
+                                    fontSize: '0.82rem',
+                                    fontWeight: 600,
+                                    cursor: 'pointer',
+                                    boxShadow: '0 1px 2px rgba(15, 23, 42, 0.05)',
+                                    transition: 'all 0.15s ease',
+                                  }}
+                                >
+                                  <Icons.Map />
+                                  <span>Tour Personalizado · {points.length} {points.length === 1 ? 'paragem' : 'paragens'}</span>
+                                  <span
+                                    style={{
+                                      fontSize: '0.7rem',
+                                      transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)',
+                                      transition: 'transform 0.15s ease',
+                                      opacity: 0.75,
+                                    }}
+                                  >
+                                    ▼
+                                  </span>
+                                </button>
+
+                                {isExpanded && (
+                                  <div
+                                    style={{
+                                      position: 'fixed',
+                                      top: `${expandedCustomTour.top}px`,
+                                      left: `${expandedCustomTour.left}px`,
+                                      zIndex: 9999,
+                                      padding: '12px 14px',
+                                      background: '#ffffff',
+                                      border: '1px solid #cbd5e1',
+                                      borderRadius: '10px',
+                                      boxShadow: '0 10px 25px rgba(15, 23, 42, 0.14)',
+                                      minWidth: '260px',
+                                      maxWidth: '340px',
+                                      maxHeight: '280px',
+                                      overflowY: 'auto',
+                                    }}
+                                  >
+                                    <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: '#64748b', marginBottom: '6px' }}>
+                                      Roteiro Selecionado
+                                    </div>
+                                    <ol style={{ margin: 0, paddingLeft: '18px', display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '0.82rem', color: '#1e293b' }}>
+                                      {points.map((stop, sIdx) => (
+                                        <li key={sIdx} style={{ lineHeight: 1.35 }}>
+                                          {stop}
+                                        </li>
+                                      ))}
+                                    </ol>
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })() : (
+                            <span className="vip-service-pill">{b.service_name || b.service_type}</span>
+                          )}
                         </td>
                         <td>{b.passengers || 1}</td>
                         <td>
@@ -611,9 +722,99 @@ export default function Admin() {
                             <div className="vip-sub">{customerEmail}</div>
                           </td>
                           <td>
-                            <span className="vip-service-pill">{b.service_name || b.service_type}</span>
+                            {b.service_name && b.service_name.includes('paragens: ') ? (() => {
+                              const raw = b.service_name.split('paragens: ')[1] || '';
+                              const points = raw.replace(/\)$/, '').replace(/\.\.\.\)?$/, '').split(' → ').filter(Boolean);
+                              const dropKey = `booking-${b.id}`;
+                              const isExpanded = expandedCustomTour?.id === dropKey;
+                              return (
+                                <div style={{ position: 'relative', display: 'inline-block' }}>
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      if (isExpanded) {
+                                        setExpandedCustomTour(null);
+                                      } else {
+                                        const rect = e.currentTarget.getBoundingClientRect();
+                                        setExpandedCustomTour({
+                                          id: dropKey,
+                                          top: rect.bottom + 6,
+                                          left: rect.left,
+                                        });
+                                      }
+                                    }}
+                                    style={{
+                                      display: 'inline-flex',
+                                      alignItems: 'center',
+                                      gap: '8px',
+                                      padding: '6px 12px',
+                                      background: isExpanded ? '#0f172a' : '#ffffff',
+                                      color: isExpanded ? '#ffffff' : '#0f172a',
+                                      border: `1px solid ${isExpanded ? '#0f172a' : '#cbd5e1'}`,
+                                      borderRadius: '8px',
+                                      fontSize: '0.82rem',
+                                      fontWeight: 600,
+                                      cursor: 'pointer',
+                                      boxShadow: '0 1px 2px rgba(15, 23, 42, 0.05)',
+                                      transition: 'all 0.15s ease',
+                                    }}
+                                  >
+                                    <Icons.Map />
+                                    <span>Tour Personalizado · {points.length} {points.length === 1 ? 'paragem' : 'paragens'}</span>
+                                    <span
+                                      style={{
+                                        fontSize: '0.7rem',
+                                        transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)',
+                                        transition: 'transform 0.15s ease',
+                                        opacity: 0.75,
+                                      }}
+                                    >
+                                      ▼
+                                    </span>
+                                  </button>
+
+                                  {isExpanded && (
+                                    <div
+                                      style={{
+                                        position: 'fixed',
+                                        top: `${expandedCustomTour.top}px`,
+                                        left: `${expandedCustomTour.left}px`,
+                                        zIndex: 9999,
+                                        padding: '12px 14px',
+                                        background: '#ffffff',
+                                        border: '1px solid #cbd5e1',
+                                        borderRadius: '10px',
+                                        boxShadow: '0 10px 25px rgba(15, 23, 42, 0.14)',
+                                        minWidth: '260px',
+                                        maxWidth: '340px',
+                                        maxHeight: '280px',
+                                        overflowY: 'auto',
+                                      }}
+                                    >
+                                      <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: '#64748b', marginBottom: '6px' }}>
+                                        Roteiro Selecionado
+                                      </div>
+                                      <ol style={{ margin: 0, paddingLeft: '18px', display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '0.82rem', color: '#1e293b' }}>
+                                        {points.map((stop, sIdx) => (
+                                          <li key={sIdx} style={{ lineHeight: 1.35 }}>
+                                            {stop}
+                                          </li>
+                                        ))}
+                                      </ol>
+                                    </div>
+                                  )}
+                                </div>
+                              );
+                            })() : (
+                              <span className="vip-service-pill">{b.service_name || b.service_type}</span>
+                            )}
                             {b.pickup_location && (
                               <div className="vip-sub">Recolha: {b.pickup_location}</div>
+                            )}
+                            {b.notes && (
+                              <div className="vip-sub" style={{ marginTop: 6, padding: '6px 10px', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '6px', color: '#92400e', fontSize: '0.82rem' }}>
+                                <strong>Nota:</strong> {b.notes}
+                              </div>
                             )}
                             {b.flight_number && (
                               <div className="vip-sub">Voo: {b.flight_number}</div>
@@ -738,16 +939,95 @@ export default function Admin() {
                           <strong style={{ color: '#0f172a', fontSize: '13px' }}>{r.pickup_location || 'A combinar'}</strong>
                         </td>
                         <td>
-                          <div className="vip-stops-list">
-                            {(r.selected_points || []).map((stop, sIdx) => (
-                              <span key={sIdx} className="vip-stop-badge">
-                                {sIdx + 1}. {stop}
-                              </span>
-                            ))}
-                          </div>
-                          {r.notes && (
-                            <div className="vip-sub" style={{ marginTop: 6, fontStyle: 'italic' }}>
-                              "{r.notes}"
+                          {(() => {
+                            const points = Array.isArray(r.selected_points)
+                              ? r.selected_points
+                              : (typeof r.selected_points === 'string'
+                                  ? (() => { try { return JSON.parse(r.selected_points); } catch { return [r.selected_points]; } })()
+                                  : []);
+                            const isExpanded = expandedCustomTour?.id === r.id;
+                            return (
+                              <div style={{ position: 'relative' }}>
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    if (isExpanded) {
+                                      setExpandedCustomTour(null);
+                                    } else {
+                                      const rect = e.currentTarget.getBoundingClientRect();
+                                      setExpandedCustomTour({
+                                        id: r.id,
+                                        top: rect.bottom + 6,
+                                        left: rect.left,
+                                      });
+                                    }
+                                  }}
+                                  style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '8px',
+                                    padding: '6px 12px',
+                                    background: isExpanded ? '#0f172a' : '#ffffff',
+                                    color: isExpanded ? '#ffffff' : '#0f172a',
+                                    border: `1px solid ${isExpanded ? '#0f172a' : '#cbd5e1'}`,
+                                    borderRadius: '8px',
+                                    fontSize: '0.82rem',
+                                    fontWeight: 600,
+                                    cursor: 'pointer',
+                                    boxShadow: '0 1px 2px rgba(15, 23, 42, 0.05)',
+                                    transition: 'all 0.15s ease',
+                                  }}
+                                >
+                                  <Icons.Map />
+                                  <span>{points.length} {points.length === 1 ? 'paragem' : 'paragens'}</span>
+                                  <span
+                                    style={{
+                                      fontSize: '0.7rem',
+                                      transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)',
+                                      transition: 'transform 0.15s ease',
+                                      opacity: 0.75,
+                                    }}
+                                  >
+                                    ▼
+                                  </span>
+                                </button>
+
+                                {isExpanded && (
+                                  <div
+                                    style={{
+                                      position: 'fixed',
+                                      top: `${expandedCustomTour.top}px`,
+                                      left: `${expandedCustomTour.left}px`,
+                                      zIndex: 9999,
+                                      padding: '12px 14px',
+                                      background: '#ffffff',
+                                      border: '1px solid #cbd5e1',
+                                      borderRadius: '10px',
+                                      boxShadow: '0 10px 25px rgba(15, 23, 42, 0.14)',
+                                      minWidth: '260px',
+                                      maxWidth: '340px',
+                                      maxHeight: '280px',
+                                      overflowY: 'auto',
+                                    }}
+                                  >
+                                    <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: '#64748b', marginBottom: '6px' }}>
+                                      Roteiro Selecionado
+                                    </div>
+                                    <ol style={{ margin: 0, paddingLeft: '18px', display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '0.82rem', color: '#1e293b' }}>
+                                      {points.map((stop, sIdx) => (
+                                        <li key={sIdx} style={{ lineHeight: 1.35 }}>
+                                          {stop}
+                                        </li>
+                                      ))}
+                                    </ol>
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })()}
+                          {r.notes && !r.notes.startsWith('Tour Personalizado (') && (
+                            <div className="vip-sub" style={{ marginTop: 8, padding: '6px 10px', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '6px', color: '#92400e', fontSize: '0.82rem' }}>
+                              <strong>Nota do cliente:</strong> {r.notes}
                             </div>
                           )}
                         </td>
