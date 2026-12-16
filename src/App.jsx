@@ -4,7 +4,7 @@ import AppRouter from './routes/AppRouter';
 import MaintenancePage from './pages/MaintenancePage';
 
 // Altere para false quando quiser abrir o site ao público
-const MAINTENANCE_MODE = true;
+const MAINTENANCE_MODE = false;
 
 function App() {
   if (MAINTENANCE_MODE) {
