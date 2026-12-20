@@ -216,8 +216,26 @@ export async function getAirportLocations() {
           return 'south-west';
         };
 
+const ALLOWED_AIRPORT_IDS = new Set([
+  'funchal',
+  'santa-cruz',
+  'machico',
+  'santana',
+  'camara-de-lobos',
+  'ribeira-brava',
+  'ponta-do-sol',
+  'calheta',
+  'sao-vicente',
+  'porto-moniz',
+  'santo-antonio-da-serra',
+  'paul-do-mar',
+  'jardim-do-mar',
+]);
+
         // Map database columns to app schema
-        const mapped = data.map((d) => ({
+        const mapped = data
+          .filter((d) => ALLOWED_AIRPORT_IDS.has(d.id))
+          .map((d) => ({
           id: d.id,
           name: d.name,
           subtitle: d.subtitle,
@@ -240,8 +258,9 @@ export async function getAirportLocations() {
     console.warn('[catalogService] Error fetching transfer_destinations from Supabase:', err);
   }
 
-  cache.airportLocations = AIRPORT_TRANSFER_LOCATIONS;
-  return AIRPORT_TRANSFER_LOCATIONS;
+  const filteredFallback = AIRPORT_TRANSFER_LOCATIONS.filter((l) => ALLOWED_AIRPORT_IDS.has(l.id));
+  cache.airportLocations = filteredFallback;
+  return filteredFallback;
 }
 
 export default {

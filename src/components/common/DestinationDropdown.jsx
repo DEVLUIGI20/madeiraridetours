@@ -14,9 +14,40 @@ const AIRPORT_OPTION = {
  * Modern luxury dropdown for selecting Madeira Transfer Locations.
  * Dynamically queries Supabase transfer_destinations with seamless fallback.
  */
+function getLocationPrice(loc, tripType, pickupTime, passengers) {
+  if (!loc) return 28;
+  const pickupHour = Number.parseInt((pickupTime || '10:00').split(':')[0], 10);
+  const isDaytime = !Number.isNaN(pickupHour) && pickupHour >= 7 && pickupHour <= 21;
+  const isSmallGroup = Number(passengers) <= 4;
+
+  const base = isDaytime
+    ? (isSmallGroup ? (loc.priceDay1_4 ?? loc.oneWayPrice) : (loc.priceDay5_8 ?? loc.oneWayPrice))
+    : (isSmallGroup ? (loc.priceNight1_4 ?? loc.oneWayPrice) : (loc.priceNight5_8 ?? loc.oneWayPrice));
+
+  return tripType === 'round-trip' ? base * 2 : base;
+}
+
+const ALLOWED_DROPDOWN_IDS = new Set([
+  'funchal',
+  'santa-cruz',
+  'machico',
+  'santana',
+  'camara-de-lobos',
+  'ribeira-brava',
+  'ponta-do-sol',
+  'calheta',
+  'sao-vicente',
+  'porto-moniz',
+  'santo-antonio-da-serra',
+  'paul-do-mar',
+  'jardim-do-mar',
+]);
+
 export default function DestinationDropdown({
   selectedId,
   tripType = 'one-way',
+  pickupTime = '10:00',
+  passengers = 1,
   onChange,
   label = 'Destination',
   allowAirport = true,
@@ -24,7 +55,9 @@ export default function DestinationDropdown({
   showPrice = true,
   showDuration = true,
 }) {
-  const [locations, setLocations] = useState(AIRPORT_TRANSFER_LOCATIONS);
+  const [locations, setLocations] = useState(() =>
+    AIRPORT_TRANSFER_LOCATIONS.filter((l) => ALLOWED_DROPDOWN_IDS.has(l.id))
+  );
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const dropdownRef = useRef(null);
@@ -49,7 +82,7 @@ export default function DestinationDropdown({
     : locations.find((l) => l.id === selectedId) || locations[0];
 
   const activePrice = !isSelectedAirport
-    ? (tripType === 'round-trip' ? selectedLoc.roundTripPrice : selectedLoc.oneWayPrice)
+    ? getLocationPrice(selectedLoc, tripType, pickupTime, passengers)
     : null;
 
   // Close when clicking outside
@@ -214,7 +247,7 @@ export default function DestinationDropdown({
                     <div className="dest-region-title">{region.name}</div>
                     {regionItems.map((loc) => {
                       const isSelected = loc.id === selectedId;
-                      const price = tripType === 'round-trip' ? loc.roundTripPrice : loc.oneWayPrice;
+                      const price = getLocationPrice(loc, tripType, pickupTime, passengers);
 
                       return (
                         <div

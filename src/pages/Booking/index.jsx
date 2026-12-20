@@ -295,6 +295,7 @@ export default function Booking() {
         origin,
         destination,
         isRoundTrip,
+        locationObj: loc,
         duration: loc.duration,
         zone: loc.zone,
         totalCalculatedPrice: fixedPrice,
@@ -440,13 +441,26 @@ export default function Booking() {
       return tour.price;
     }
 
+    if (currentService.isAirportTransfer && currentService.locationObj) {
+      const loc = currentService.locationObj;
+      const pickupHour = Number.parseInt((selectedTime || '10:00').split(':')[0], 10);
+      const isDaytime = !Number.isNaN(pickupHour) && pickupHour >= 7 && pickupHour <= 21;
+      const isSmallGroup = Number(passengers) <= 4;
+
+      const base = isDaytime
+        ? (isSmallGroup ? (loc.priceDay1_4 ?? loc.oneWayPrice) : (loc.priceDay5_8 ?? loc.oneWayPrice))
+        : (isSmallGroup ? (loc.priceNight1_4 ?? loc.oneWayPrice) : (loc.priceNight5_8 ?? loc.oneWayPrice));
+
+      return currentService.isRoundTrip ? base * 2 : base;
+    }
+
     if (currentService.type === SERVICE_TYPE.TRANSFER && !currentService.isAirportTransfer) {
       const basePerPerson = currentService.totalCalculatedPrice / (Number(paxParam) || 2);
       return Math.round(basePerPerson * passengers);
     }
 
     return currentService.totalCalculatedPrice;
-  }, [currentService, passengers, serviceParam, priceParam, paxParam, toursList]);
+  }, [currentService, passengers, selectedTime, serviceParam, priceParam, paxParam, toursList]);
 
   function getDefaultDate() {
     const tomorrow = new Date();
