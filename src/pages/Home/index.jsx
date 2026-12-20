@@ -78,9 +78,17 @@ export default function Home() {
 
   // Dynamic pricing calculation directly synced with Supabase live locations
   const selectedLocation = locations.find((l) => l.id === destLoc) || locations[0];
-  const estimatedPrice = selectedLocation
-    ? (tripType === 'round-trip' ? selectedLocation.roundTripPrice : selectedLocation.oneWayPrice)
-    : 30;
+  const pickupHour = Number.parseInt((pickupTime || '10:00').split(':')[0], 10);
+  const isDaytime = !Number.isNaN(pickupHour) && pickupHour >= 7 && pickupHour <= 21;
+  const isSmallGroup = Number(passengers) <= 4;
+
+  const baseOneWayPrice = selectedLocation
+    ? isDaytime
+      ? (isSmallGroup ? (selectedLocation.priceDay1_4 ?? selectedLocation.oneWayPrice) : (selectedLocation.priceDay5_8 ?? selectedLocation.oneWayPrice))
+      : (isSmallGroup ? (selectedLocation.priceNight1_4 ?? selectedLocation.oneWayPrice) : (selectedLocation.priceNight5_8 ?? selectedLocation.oneWayPrice))
+    : 28;
+
+  const estimatedPrice = tripType === 'round-trip' ? baseOneWayPrice * 2 : baseOneWayPrice;
   const estimatedDuration = selectedLocation?.duration || '~25 min';
 
   const getLabel = (id) => {

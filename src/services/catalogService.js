@@ -224,6 +224,10 @@ export async function getAirportLocations() {
           region: normalizeRegion(d.region),
           oneWayPrice: Number(d.one_way_price),
           roundTripPrice: Number(d.round_trip_price),
+          priceDay1_4: d.price_day_1_4 != null ? Number(d.price_day_1_4) : Number(d.one_way_price),
+          priceDay5_8: d.price_day_5_8 != null ? Number(d.price_day_5_8) : Number(d.one_way_price),
+          priceNight1_4: d.price_night_1_4 != null ? Number(d.price_night_1_4) : Number(d.one_way_price),
+          priceNight5_8: d.price_night_5_8 != null ? Number(d.price_night_5_8) : Number(d.one_way_price),
           duration: d.duration || '~25 min',
           popular: d.is_popular || false,
         }));
