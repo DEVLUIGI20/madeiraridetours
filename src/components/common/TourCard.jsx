@@ -144,6 +144,13 @@ export default function TourCard({ tour }) {
             {/* Ken Burns overlay — subtil movimento de zoom */}
             <div className="tour-card-mockup__kb-overlay" />
           </div>
+        ) : singleImage ? (
+          <img
+            src={singleImage}
+            alt={displayTitle}
+            className="tour-card-mockup__img"
+            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+          />
         ) : (
           <ImagePlaceholder
             src={singleImage}
@@ -174,7 +181,7 @@ export default function TourCard({ tour }) {
       <div className="tour-card-mockup__body">
         {/* Title */}
         <h3 className="tour-card-mockup__title">
-          <Link to={`/tours/${id}`}>{displayTitle}</Link>
+          <Link to={tour.bookingUrl || `/tours/${id}`}>{displayTitle}</Link>
         </h3>
 
         {/* Subtitle */}
@@ -210,7 +217,7 @@ export default function TourCard({ tour }) {
 
         {/* Footer: book button */}
         <div className="tour-card-mockup__footer">
-          <Link to={`/booking?service=${id}`} className="tour-card-mockup__btn">
+          <Link to={tour.bookingUrl || `/booking?service=${id}`} className="tour-card-mockup__btn">
             {bookText}
           </Link>
         </div>

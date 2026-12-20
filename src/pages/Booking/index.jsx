@@ -277,6 +277,25 @@ export default function Booking() {
     }
 
     // 1. Airport Transfer lookup
+    if (serviceParam === 'point-to-point-transfer' && !fromParam.includes('Airport')) {
+      const p4 = Number(searchParams.get('price4') || priceParam || 45);
+      const p8 = Number(searchParams.get('price8') || priceParam || 55);
+      return {
+        id: 'point-to-point-transfer',
+        title: `${fromParam} → ${dropoffParam}`,
+        type: SERVICE_TYPE.TRANSFER,
+        isAirportTransfer: false,
+        isPointToPoint: true,
+        origin: fromParam,
+        destination: dropoffParam,
+        isRoundTrip: tripTypeParam === 'round-trip',
+        price4: p4,
+        price8: p8,
+        totalCalculatedPrice: Number(paxParam) <= 4 ? p4 : p8,
+        image: '/images/transfer-chauffeur.jpg',
+      };
+    }
+
     if (serviceParam === 'airport-transfer' || fromParam.includes('Airport') || dropoffParam) {
       const loc = locations.find(
         (l) => l.name === dropoffParam || l.id === dropoffParam
@@ -389,6 +408,8 @@ export default function Booking() {
   const [passengers, setPassengers] = useState(Number(paxParam) || booking.passengers || 2);
   const [selectedDate, setSelectedDate] = useState(dateParam || booking.date || getDefaultDate());
   const [selectedTime, setSelectedTime] = useState(timeParam || booking.timeSlot || '10:00');
+  const [returnDate, setReturnDate] = useState(returnDateParam || getDefaultDate());
+  const [returnTime, setReturnTime] = useState(returnTimeParam || '17:00');
   const todayDateStr = useMemo(() => new Date().toISOString().split('T')[0], []);
 
   // Format Dates nicely
@@ -452,6 +473,10 @@ export default function Booking() {
         : (isSmallGroup ? (loc.priceNight1_4 ?? loc.oneWayPrice) : (loc.priceNight5_8 ?? loc.oneWayPrice));
 
       return currentService.isRoundTrip ? base * 2 : base;
+    }
+
+    if (currentService.isPointToPoint) {
+      return Number(passengers) <= 4 ? currentService.price4 : currentService.price8;
     }
 
     if (currentService.type === SERVICE_TYPE.TRANSFER && !currentService.isAirportTransfer) {
@@ -524,8 +549,8 @@ export default function Booking() {
         service_id: currentService.id,
         service_title: currentService.title,
         date: selectedDate,
-        return_date: returnDateParam || null,
-        return_time: returnTimeParam || null,
+        return_date: currentService.isRoundTrip ? (returnDate || null) : null,
+        return_time: currentService.isRoundTrip ? (returnTime || null) : null,
         trip_type: tripTypeParam,
         time_slot: selectedTime,
         passengers,
@@ -728,6 +753,36 @@ export default function Booking() {
                   />
                 </div>
               </div>
+
+              {currentService.isRoundTrip && (
+                <div className="form-row-2col">
+                  <div className="form-group">
+                    <label className="form-label">
+                      {currentLang === 'pt' ? 'Data de Regresso' : 'Return Date'} <span className="req">*</span>
+                    </label>
+                    <DatePicker
+                      value={returnDate}
+                      onChange={(newVal) => setReturnDate(newVal)}
+                      blockedDates={blockedDates}
+                      minDate={selectedDate || todayDateStr}
+                      language={currentLang}
+                      placeholder="dd/mm/aaaa"
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label className="form-label">
+                      {currentLang === 'pt' ? 'Hora de Regresso' : 'Return Time'} <span className="req">*</span>
+                    </label>
+                    <TimePicker
+                      value={returnTime}
+                      onChange={(newTime) => setReturnTime(newTime)}
+                      required
+                      language={currentLang}
+                    />
+                  </div>
+                </div>
+              )}
 
               {/* Full Name */}
               <div className="form-group">

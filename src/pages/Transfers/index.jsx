@@ -7,6 +7,7 @@ import { useLanguage } from '../../hooks/useLanguage';
 import ImagePlaceholder from '../../components/common/ImagePlaceholder';
 import DestinationDropdown from '../../components/common/DestinationDropdown';
 import DatePicker from '../../components/common/DatePicker';
+import TourCard from '../../components/common/TourCard';
 import usePageTitle from '../../hooks/usePageTitle';
 import '../../components/common/TourCard.css';
 import './Transfers.css';
@@ -192,11 +193,11 @@ export default function Transfers() {
         </div>
         <div className="transfers-hero-content container-constrained">
           <h1 className="transfers-hero-title">
-            {currentLang === 'pt' ? 'Aventuras na Madeira' : currentLang === 'de' ? 'Abenteuer auf Madeira' : currentLang === 'fr' ? 'Aventures à Madère' : currentLang === 'es' ? 'Aventuras en Madeira' : 'Adventures in Madeira'}
+            {currentLang === 'pt' ? 'Transfers na Madeira' : currentLang === 'de' ? 'Transfers auf Madeira' : currentLang === 'fr' ? 'Transferts à Madère' : currentLang === 'es' ? 'Traslados en Madeira' : 'Transfers in Madeira'}
           </h1>
           <p className="transfers-hero-subtitle">
             {currentLang === 'pt'
-              ? 'Excursões privadas na ilha, miradouros panorâmicos e transfers porta a porta.'
+              ? 'Transfers privados porta a porta com motorista profissional por toda a Madeira.'
               : currentLang === 'de'
                 ? 'Private Inselausflüge, Touren zu Aussichtspunkten & Tür-zu-Tür-Hoteltransfers.'
                 : currentLang === 'fr'
@@ -208,343 +209,151 @@ export default function Transfers() {
         </div>
       </section>
 
-      {/* ── Main Section: Booking Form (Left) + Super Compact Adventures Grid (Right) ── */}
+      {/* ── Main Section: Point-to-Point & Mountain Transfers Grid ── */}
       <section className="transfers-main-section container-constrained">
-        <div className="transfers-adventure-layout">
-          {/* Left Form Card: Book Your Adventure */}
-          <aside className="transfer-booking-card" id="transfer-booking-form">
-            <span className="booking-card-tag">
-              {currentLang === 'pt' ? 'EXCURSÃO' : currentLang === 'de' ? 'AUSFLUG' : currentLang === 'fr' ? 'EXCURSION' : 'EXCURSION'}
-            </span>
-            <h2>
-              {currentLang === 'pt' ? 'Reserve a sua Aventura' : currentLang === 'de' ? 'Buchen Sie Ihr Abenteuer' : currentLang === 'fr' ? 'Réservez Votre Aventure' : currentLang === 'es' ? 'Reserve su Aventura' : 'Book Your Adventure'}
-            </h2>
+        <div className="adventures-showcase-container" style={{ width: '100%' }}>
+          <div className="adventures-section-header">
+            <p className="adventures-subtitle">
+              {currentLang === 'pt'
+                ? 'Transfers privados diretos com motorista profissional. Escolha o seu trajeto abaixo.'
+                : 'Private direct transfers with a professional driver. Choose your route below.'}
+            </p>
+          </div>
 
-            {selectedAdventure ? (
-              <>
-                {/* Selected Adventure Summary */}
-                <div className="selected-adventure-badge">
-                  <div className="badge-header">
-                    <span className="badge-label">
-                      {currentLang === 'pt' ? 'Experiência Selecionada:' : currentLang === 'de' ? 'Gewähltes Erlebnis:' : currentLang === 'fr' ? 'Expérience Sélectionnée:' : 'Selected Experience:'}
-                    </span>
-                    <div className="badge-actions-group">
-                      <span className="badge-duration">{selectedAdventure.badge}</span>
-                      <button
-                        type="button"
-                        className="badge-remove-btn"
-                        onClick={handleClearSelection}
-                        title={currentLang === 'pt' ? 'Remover seleção' : 'Remove selection'}
-                        aria-label="Remove selection"
-                      >
-                        ✕
-                      </button>
-                    </div>
-                  </div>
-                  <strong className="badge-title">{selectedAdventure.title}</strong>
-                  <div className="badge-timing-preview">
-                    <span>⏱ {currentLang === 'pt' ? 'Recolha:' : 'Selected Pick-up:'} <strong>{selectedTimeSlot}</strong></span>
-                  </div>
-                </div>
+          <div
+            className="adventures-grid"
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+              gap: '24px',
+            }}
+          >
+            {[
+              {
+                id: 'hotel-pico-arieiro-achada-teixeira-hotel',
+                titlePt: 'Hotel → Pico do Areeiro (buscar Achada do Teixeira) → Hotel',
+                title: 'Hotel → Pico do Areeiro (pickup Achada do Teixeira) → Hotel',
+                from: 'Hotel',
+                dropoff: 'Pico do Areeiro / Achada do Teixeira',
+                price4: 130,
+                price8: 150,
+                tripType: 'round-trip',
+                image: '/images/hero-banner.webp',
+              },
+              {
+                id: 'hotel-pico-arieiro',
+                titlePt: 'Hotel → Pico do Areeiro',
+                title: 'Hotel → Pico do Areeiro',
+                from: 'Hotel',
+                dropoff: 'Pico do Areeiro',
+                price4: 45,
+                price8: 55,
+                tripType: 'one-way',
+                image: '/images/hero-banner.webp',
+              },
+              {
+                id: 'calheta-funchal-calheta',
+                titlePt: 'Calheta → Funchal → Calheta (Ida e Volta)',
+                title: 'Calheta → Funchal → Calheta (Round Trip)',
+                from: 'Calheta',
+                dropoff: 'Funchal',
+                price4: 90,
+                price8: 110,
+                tripType: 'round-trip',
+                image: '/images/hero-banner.webp',
+              },
+              {
+                id: 'hotel-ponta-sao-lourenco',
+                titlePt: 'Hotel → Ponta de São Lourenço',
+                title: 'Hotel → Ponta de São Lourenço',
+                from: 'Hotel',
+                dropoff: 'Ponta de São Lourenço',
+                price4: 50,
+                price8: 60,
+                tripType: 'one-way',
+                image: '/images/hero-banner.webp',
+              },
+              {
+                id: 'pico-arieiro-funchal',
+                titlePt: 'Pico do Areeiro → Funchal',
+                title: 'Pico do Areeiro → Funchal',
+                from: 'Pico do Areeiro',
+                dropoff: 'Funchal',
+                price4: 45,
+                price8: 55,
+                tripType: 'one-way',
+                image: '/images/hero-banner.webp',
+              },
+              {
+                id: 'santana-funchal',
+                titlePt: 'Santana → Funchal',
+                title: 'Santana → Funchal',
+                from: 'Santana',
+                dropoff: 'Funchal',
+                price4: 60,
+                price8: 75,
+                tripType: 'one-way',
+                image: '/images/hero-banner.webp',
+              },
+            ].map((item) => {
+              const title = currentLang === 'pt' ? item.titlePt : item.title;
+              const passengersLabel = currentLang === 'pt' ? 'Passageiros' : 'Passengers';
+              const bookLabel = currentLang === 'pt' ? 'Reservar' : 'Book';
 
-                <form onSubmit={handleBook} className="transfer-form">
-                  {/* Pickup Zone Dropdown without duration label */}
-                  <div className="transfer-form-group">
-                    <DestinationDropdown
-                      selectedId={pickupId}
-                      tripType="one-way"
-                      onChange={(newId) => setPickupId(newId)}
-                      label={currentLang === 'pt' ? 'Local de Recolha / Zona' : currentLang === 'de' ? 'Abholort / Zone' : currentLang === 'fr' ? 'Lieu de prise en charge' : 'Pick-up Location / Zone'}
-                      allowAirport={false}
-                      disabledId="airport"
-                      showPrice={false}
-                      showDuration={false}
-                    />
-                  </div>
+              const handleBookTransfer = () => {
+                const params = new URLSearchParams({
+                  service: 'point-to-point-transfer',
+                  from: item.from,
+                  dropoff: item.dropoff,
+                  tripType: item.tripType,
+                  pax: '2',
+                  price: String(item.price4),
+                });
+                navigate(`/booking?${params.toString()}`);
+              };
 
-                  {/* Date */}
-                  <div className="transfer-form-group">
-                    <span className="transfer-form-label">
-                      {currentLang === 'pt' ? 'Data da Aventura' : currentLang === 'de' ? 'Datum' : currentLang === 'fr' ? 'Date de l’aventure' : 'Date of Adventure'}
-                    </span>
-                    <DatePicker
-                      value={date}
-                      onChange={(newVal) => setDate(newVal)}
-                      blockedDates={blockedDates}
-                      minDate={todayDateStr}
-                      language={currentLang}
-                      placeholder="dd/mm/aaaa"
-                    />
-                  </div>
+              const bookingParams = new URLSearchParams({
+                service: 'point-to-point-transfer',
+                from: item.from,
+                dropoff: item.dropoff,
+                tripType: item.tripType,
+                pax: '2',
+                price: String(item.price4),
+                price4: String(item.price4),
+                price8: String(item.price8),
+              });
 
-                  {/* Shift / Pick-up Time Options */}
-                  <div className="transfer-form-group">
-                    <span className="transfer-form-label">
-                      {selectedAdventure.isHalfDay
-                        ? (currentLang === 'pt' ? 'Hora de Partida (Escolha o Turno)' : 'Departure Time (Choose Shift)')
-                        : (currentLang === 'pt' ? 'Hora de Partida' : 'Departure Time')}
-                    </span>
-
-                    {selectedAdventure.isHalfDay ? (
-                      <div className="shift-options-grid">
-                        {selectedAdventure.timeSlots.map((slot) => {
-                          const isActive = selectedTimeSlot === slot.time;
-                          return (
-                            <button
-                              key={slot.id}
-                              type="button"
-                              className={`shift-pill-btn ${isActive ? 'active' : ''}`}
-                              onClick={() => setSelectedTimeSlot(slot.time)}
-                            >
-                              <span className="shift-label">{slot.label}</span>
-                              <strong className="shift-time">{slot.time}</strong>
-                              <span className="shift-ret">{currentLang === 'pt' ? 'Regresso' : 'Return'} ~{slot.returnTime}</span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    ) : (
-                      <div className="single-shift-box">
-                        <span className="shift-label">{currentLang === 'pt' ? 'Partida Dia Inteiro' : 'Full Day Departure'}</span>
-                        <strong className="shift-time">{selectedAdventure.timeSlots[0].time}</strong>
-                        <span className="shift-ret">{currentLang === 'pt' ? 'Regresso' : 'Return'} ~{selectedAdventure.timeSlots[0].returnTime}</span>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Group Size / Vehicle Tier */}
-                  <div className="transfer-form-group">
-                    <span className="transfer-form-label">
-                      {currentLang === 'pt' ? 'Passageiros / Viatura' : currentLang === 'de' ? 'Passagiere / Fahrzeug' : 'Passengers / Vehicle Size'}
-                    </span>
-                    <div className="group-size-toggle">
-                      <button
-                        type="button"
-                        className={`tier-btn ${groupSize === '4' ? 'active' : ''}`}
-                        onClick={() => setGroupSize('4')}
-                      >
-                        <span>1–4 {currentLang === 'pt' ? 'pessoas' : currentLang === 'de' ? 'Personen' : 'people'}</span>
-                        <strong>{selectedAdventure.price4}€</strong>
-                      </button>
-                      <button
-                        type="button"
-                        className={`tier-btn ${groupSize === '8' ? 'active' : ''}`}
-                        onClick={() => setGroupSize('8')}
-                      >
-                        <span>5–8 {currentLang === 'pt' ? 'pessoas' : currentLang === 'de' ? 'Personen' : 'people'}</span>
-                        <strong>{selectedAdventure.price8}€</strong>
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Highlights & Logistics */}
-                  <div className="selected-adv-highlights">
-                    <span className="highlights-label">{currentLang === 'pt' ? 'Logística de Recolha:' : 'Pick-up Logistics:'}</span>
-                    <p className="adv-pickup-desc">
-                      {currentLang === 'pt'
-                        ? `Recolha direta no seu hotel ou alojamento em ${pickupLoc.name}`
-                        : `Direct pick-up at your Hotel / Accommodation in ${pickupLoc.name}`}
-                    </p>
-
-                    <div className="adv-itinerary-preview-row">
-                      <span className="highlights-label" style={{ margin: 0 }}>{currentLang === 'pt' ? 'Itinerário:' : 'Full Itinerary:'}</span>
-                      <button
-                        type="button"
-                        className="view-full-itinerary-btn"
-                        onClick={() => setModalAdventure(selectedAdventure)}
-                      >
-                        {currentLang === 'pt' ? 'Ver Paragens →' : 'View Stops →'}
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Poncha Stop Option */}
-                  <div className="poncha-stop-block">
-                    <label className="poncha-toggle-label">
-                      <input
-                        type="checkbox"
-                        checked={ponchaStop}
-                        onChange={(e) => { setPonchaStop(e.target.checked); if (!e.target.checked) setPonchaLocation(''); }}
-                      />
-                      <span>
-                        {currentLang === 'pt' ? '🍹 Paragem para Poncha (opcional)' :
-                         currentLang === 'de' ? '🍹 Poncha-Pause (optional)' :
-                         currentLang === 'fr' ? '🍹 Arrêt Poncha (optionnel)' :
-                         '🍹 Poncha Stop (optional)'}
-                      </span>
-                    </label>
-                    {ponchaStop && (
-                      <input
-                        type="text"
-                        className="poncha-location-input"
-                        placeholder={
-                          currentLang === 'pt' ? 'Onde quer parar? (ex: Câmara de Lobos)' :
-                          currentLang === 'de' ? 'Wo möchten Sie stoppen? (z.B. Câmara de Lobos)' :
-                          currentLang === 'fr' ? 'Où voulez-vous vous arrêter ? (ex : Câmara de Lobos)' :
-                          'Where do you want to stop? (e.g. Câmara de Lobos)'
-                        }
-                        value={ponchaLocation}
-                        onChange={(e) => setPonchaLocation(e.target.value)}
-                        maxLength={80}
-                      />
-                    )}
-                  </div>
-
-                  <div className="transfer-estimate-row">
-                    <span>{currentLang === 'pt' ? 'Total Excursão Privada:' : 'Total Private Tour:'}</span>
-                    <strong className="estimate-total-val">{currentPrice}€</strong>
-                  </div>
-
-                  <button type="submit" className="transfer-submit-btn">
-                    {currentLang === 'pt' ? `Reservar Aventura (${currentPrice}€) →` : currentLang === 'de' ? `Abenteuer Buchen (${currentPrice}€) →` : `Book Adventure (${currentPrice}€) →`}
-                  </button>
-                </form>
-              </>
-            ) : (
-              /* Empty state / placeholder prompt when no adventure is selected */
-              <div className="adventure-empty-selection">
-                <div className="empty-selection-icon">🧭</div>
-                <h3 className="empty-selection-title">
-                  {currentLang === 'pt' ? 'Selecione uma Aventura' : currentLang === 'de' ? 'Wählen Sie ein Abenteuer' : currentLang === 'fr' ? 'Sélectionnez une Aventure' : 'Select an Adventure'}
-                </h3>
-                <p className="empty-selection-desc">
-                  {currentLang === 'pt'
-                    ? 'Escolha uma das excursões nos cartões ao lado para ver detalhes, configurar horários de recolha e prosseguir para a reserva.'
-                    : currentLang === 'de'
-                      ? 'Wählen Sie einen Ausflug aus den Karten rechts, um Details zu sehen und zu buchen.'
-                      : 'Choose one of the island excursions from the cards on the right to view details, configure pick-up times, and proceed to booking.'}
-                </p>
-                <div className="empty-selection-hint">
-                  <span>👉 {currentLang === 'pt' ? 'Clique em' : 'Click'} <strong>"{currentLang === 'pt' ? 'Reservar' : 'Book'}"</strong> {currentLang === 'pt' ? 'num cartão para começar' : 'on any card to start'}</span>
-                </div>
-              </div>
-            )}
-          </aside>
-
-          {/* Right: Adventures Grid */}
-          <main className="adventures-showcase-container">
-            <div className="adventures-section-header">
-              <p className="adventures-subtitle">
-                {currentLang === 'pt'
-                  ? 'Selecione uma aventura abaixo ou clique em "Ver Itinerário" para consultar todas as paragens panorâmicas.'
-                  : 'Select an adventure below or click "View Itinerary" to inspect all scenic stops and timings.'}
-              </p>
-            </div>
-
-            <div className="adventures-grid">
-              {MADEIRA_ADVENTURES.map((adv) => {
-                const isSelected = selectedAdventure?.id === adv.id;
-                const langSuffix = currentLang.charAt(0).toUpperCase() + currentLang.slice(1);
-                const advTitle = (currentLang !== 'en' && adv[`title${langSuffix}`]) ? adv[`title${langSuffix}`] : (adv.titlePt && currentLang === 'pt' ? adv.titlePt : adv.title);
-                const advBadge = (currentLang !== 'en' && adv[`badge${langSuffix}`]) ? adv[`badge${langSuffix}`] : (adv.badgePt && currentLang === 'pt' ? adv.badgePt : adv.badge);
-                const advOverview = (currentLang !== 'en' && adv[`overview${langSuffix}`]) ? adv[`overview${langSuffix}`] : (adv.overviewPt && currentLang === 'pt' ? adv.overviewPt : adv.overview);
-                const advPickup = (currentLang !== 'en' && adv[`pickupTime${langSuffix}`]) ? adv[`pickupTime${langSuffix}`] : (adv.pickupTimePt && currentLang === 'pt' ? adv.pickupTimePt : adv.pickupTime);
-
-                const hotelPickupLabel = {
-                  pt: 'Recolha no Hotel',
-                  de: 'Hotel-Abholung',
-                  fr: 'Prise en charge hôtel',
-                  es: 'Recogida en el Hotel',
-                  en: 'Hotel Pick-up'
-                }[currentLang] || 'Hotel Pick-up';
-
-                const itineraryLabel = {
-                  pt: `Ver Itinerário (${adv.itinerary.length} paragens)`,
-                  de: `Reiseverlauf ansehen (${adv.itinerary.length} Stopps)`,
-                  fr: `Voir l'itinéraire (${adv.itinerary.length} arrêts)`,
-                  es: `Ver Itinerario (${adv.itinerary.length} paradas)`,
-                  en: `View Full Itinerary (${adv.itinerary.length} stops)`
-                }[currentLang] || `View Full Itinerary (${adv.itinerary.length} stops)`;
-
-                const passengersLabel = {
-                  pt: 'Passageiros',
-                  de: 'Passagiere',
-                  fr: 'Passagers',
-                  es: 'Pasajeros',
-                  en: 'Passengers'
-                }[currentLang] || 'Passengers';
-
-                const selectedLabel = {
-                  pt: 'Selecionado ✓',
-                  de: 'Ausgewählt ✓',
-                  fr: 'Sélectionné ✓',
-                  es: 'Seleccionado ✓',
-                  en: 'Selected ✓'
-                }[currentLang] || 'Selected ✓';
-
-                const bookLabel = {
-                  pt: 'Reservar',
-                  de: 'Buchen',
-                  fr: 'Réserver',
-                  es: 'Reservar',
-                  en: 'Book'
-                }[currentLang] || 'Book';
-
-                return (
-                  <article
-                    key={adv.id}
-                    className={`adventure-card mini ${isSelected ? 'active-card' : ''}`}
-                  >
-                    <AdventureCardMedia
-                      adv={adv}
-                      advTitle={advTitle}
-                      isSelected={isSelected}
-                      selectedLabel={selectedLabel}
-                      advBadge={advBadge}
-                    />
-
-                    <div className="adventure-body mini">
-                      <h3 className="adventure-name">{advTitle}</h3>
-
-                      <div className="adventure-logistics-bar">
-                        <span className="logistics-item">
-                          <span className="icon">🕒</span> {advPickup}
-                        </span>
-                        <span className="logistics-item">
-                          <span className="icon">📍</span> {hotelPickupLabel}
-                        </span>
-                      </div>
-
-                      <p className="adventure-desc-text">{advOverview}</p>
-
-                      <div className="adventure-itinerary-action">
-                        <button
-                          type="button"
-                          className="itinerary-link-btn"
-                          onClick={() => setModalAdventure(adv)}
-                        >
-                          <span className="icon">🗺️</span>
-                          <span>{itineraryLabel}</span>
-                        </button>
-                      </div>
-
-                      <div className="adventure-footer mini">
-                        <div className="adventure-pricing">
-                          <div className="price-line">
-                            <span className="pax">1–4 {passengersLabel}</span>
-                            <strong className="amt">{adv.price4}€</strong>
-                          </div>
-                          <div className="price-line">
-                            <span className="pax">5–8 {passengersLabel}</span>
-                            <strong className="amt">{adv.price8}€</strong>
-                          </div>
-                        </div>
-
-                        <button
-                          type="button"
-                          className={`adventure-book-btn ${isSelected ? 'active' : ''}`}
-                          onClick={() => handleSelectAdventure(adv)}
-                          title={isSelected ? 'Click to unselect / Desselecionar' : 'Click to select / Reservar'}
-                        >
-                          {isSelected ? selectedLabel : bookLabel}
-                        </button>
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          </main>
+              return (
+                <TourCard
+                  key={item.id}
+                  tour={{
+                    id: item.id,
+                    title: item.title,
+                    titlePt: item.titlePt,
+                    category: '',
+                    subtitle: 'Private direct transfer with a professional driver.',
+                    subtitlePt: 'Transfer privado direto com motorista profissional.',
+                    duration: item.tripType === 'round-trip' ? 'Ida e Volta' : 'Só Ida',
+                    price: item.price4,
+                    price4: item.price4,
+                    price8: item.price8,
+                    image: '/images/transfer-chauffeur.jpg',
+                    bookingUrl: `/booking?${bookingParams.toString()}`,
+                    highlights: [
+                      `1–4 Passengers: ${item.price4}€`,
+                      `5–8 Passengers: ${item.price8}€`,
+                      'Direct pickup at your location',
+                    ],
+                    highlightsPt: [
+                      `1–4 Passageiros: ${item.price4}€`,
+                      `5–8 Passageiros: ${item.price8}€`,
+                      'Recolha direta no local indicado',
+                    ],
+                  }}
+                />
+              );
+            })}
+          </div>
         </div>
       </section>
 

@@ -1,6 +1,27 @@
 import { useState, useMemo, useEffect } from 'react';
 import { TOURS_DATA, TOUR_CATEGORIES } from '../../constants/toursCatalog';
+import { MADEIRA_ADVENTURES } from '../../constants/transfersCatalog';
 import { getTours } from '../../services/catalogService';
+
+const ADVENTURE_TOUR_IDS = [
+  'cabo-girao-southern-viewpoints',
+  'wicker-toboggans-tropical-garden',
+  'wild-north-fanal-seixal-porto-moniz',
+];
+
+const EXTRA_ADVENTURE_TOURS = ADVENTURE_TOUR_IDS
+  .map((id) => MADEIRA_ADVENTURES.find((a) => a.id === id))
+  .filter(Boolean)
+  .map((adv) => ({
+    ...adv,
+    category: 'nature',
+    subtitle: adv.overview,
+    subtitlePt: adv.overviewPt,
+    subtitleDe: adv.overviewDe,
+    subtitleFr: adv.overviewFr,
+    subtitleEs: adv.overviewEs,
+    price: adv.price4,
+  }));
 import { useLanguage } from '../../hooks/useLanguage';
 import TourCard from '../../components/common/TourCard';
 import ImagePlaceholder from '../../components/common/ImagePlaceholder';
@@ -138,6 +159,9 @@ export default function Tours() {
         ) : (
           <div className="tours-grid-mockup">
             {filteredTours.map((tour) => (
+              <TourCard key={tour.id} tour={tour} />
+            ))}
+            {EXTRA_ADVENTURE_TOURS.map((tour) => (
               <TourCard key={tour.id} tour={tour} />
             ))}
           </div>
