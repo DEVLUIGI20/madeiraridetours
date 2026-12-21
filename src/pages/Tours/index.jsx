@@ -63,7 +63,19 @@ export default function Tours() {
     };
   }, []);
 
+  const allFilterOptions = [
+    ...TOUR_CATEGORIES,
+    { id: 'half-day', label: 'Half Day' },
+    { id: 'full-day', label: 'Full Day' },
+  ];
+
   const getCategoryLabel = (cat) => {
+    if (cat.id === 'half-day') {
+      return currentLang === 'pt' ? 'Meio Dia' : currentLang === 'de' ? 'Halbtags' : currentLang === 'fr' ? 'Demi-journée' : currentLang === 'es' ? 'Medio Día' : 'Half Day';
+    }
+    if (cat.id === 'full-day') {
+      return currentLang === 'pt' ? 'Todo o Dia' : currentLang === 'de' ? 'Ganztags' : currentLang === 'fr' ? 'Journée complète' : currentLang === 'es' ? 'Día Completo' : 'Full Day';
+    }
     if (cat.id === 'all') {
       return currentLang === 'pt' ? 'Todos' : currentLang === 'de' ? 'Alle' : currentLang === 'fr' ? 'Tous' : currentLang === 'es' ? 'Todos' : 'All Tours';
     }
@@ -85,9 +97,18 @@ export default function Tours() {
     return cat.label;
   };
 
+  const isHalfDayTour = (tour) => {
+    if (typeof tour.isHalfDay === 'boolean') return tour.isHalfDay;
+    const match = String(tour.duration || '').match(/\d+/);
+    return match ? Number(match[0]) <= 6 : false;
+  };
+
   const filteredTours = useMemo(() => {
-    let list = toursList.filter((tour) => {
+    const combined = [...toursList, ...EXTRA_ADVENTURE_TOURS];
+    let list = combined.filter((tour) => {
       if (selectedCategory === 'all') return true;
+      if (selectedCategory === 'half-day') return isHalfDayTour(tour);
+      if (selectedCategory === 'full-day') return !isHalfDayTour(tour);
       return tour.category === selectedCategory;
     });
 
@@ -135,7 +156,7 @@ export default function Tours() {
       {/* ── Category Filters & Sort Bar ── */}
       <section className="tours-controls-section container-constrained">
         <div className="tours-categories-pills">
-          {TOUR_CATEGORIES.map((cat) => (
+          {allFilterOptions.map((cat) => (
             <button
               key={cat.id}
               type="button"
@@ -159,9 +180,6 @@ export default function Tours() {
         ) : (
           <div className="tours-grid-mockup">
             {filteredTours.map((tour) => (
-              <TourCard key={tour.id} tour={tour} />
-            ))}
-            {EXTRA_ADVENTURE_TOURS.map((tour) => (
               <TourCard key={tour.id} tour={tour} />
             ))}
           </div>

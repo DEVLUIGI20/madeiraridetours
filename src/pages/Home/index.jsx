@@ -25,7 +25,7 @@ export default function Home() {
   );
 
   // Transfers routing: Origin is fixed to Airport (FNC)
-  const fromLoc = 'airport';
+  const [fromLoc, setFromLoc] = useState('airport');
   const [destLoc, setDestLoc] = useState('funchal');
   const [tripType, setTripType] = useState('one-way');
   const [date, setDate] = useState('');
@@ -78,7 +78,8 @@ export default function Home() {
   }, [allTours]);
 
   // Dynamic pricing calculation directly synced with Supabase live locations
-  const selectedLocation = locations.find((l) => l.id === destLoc) || locations[0];
+  const activeLocationId = fromLoc === 'airport' ? destLoc : fromLoc;
+  const selectedLocation = locations.find((l) => l.id === activeLocationId) || locations[0];
   const pickupHour = Number.parseInt((pickupTime || '10:00').split(':')[0], 10);
   const isDaytime = !Number.isNaN(pickupHour) && pickupHour >= 7 && pickupHour <= 21;
   const isSmallGroup = Number(passengers) <= 4;
@@ -187,46 +188,72 @@ export default function Home() {
             >
               {currentLang === 'pt' ? 'Ida' : currentLang === 'de' ? 'Einfache Fahrt' : currentLang === 'fr' ? 'Aller simple' : currentLang === 'es' ? 'Solo ida' : 'One Way'}
             </button>
-            <button
-              type="button"
-              className={`trip-type-btn ${tripType === 'round-trip' ? 'active' : ''}`}
-              onClick={() => setTripType('round-trip')}
-            >
-              {currentLang === 'pt' ? 'Ida e Volta' : currentLang === 'de' ? 'Hin- und Rückfahrt' : currentLang === 'fr' ? 'Aller-retour' : currentLang === 'es' ? 'Ida y vuelta' : 'Round Trip'}
-            </button>
+            {fromLoc === 'airport' && (
+              <button
+                type="button"
+                className={`trip-type-btn ${tripType === 'round-trip' ? 'active' : ''}`}
+                onClick={() => setTripType('round-trip')}
+              >
+                {currentLang === 'pt' ? 'Ida e Volta' : currentLang === 'de' ? 'Hin- und Rückfahrt' : currentLang === 'fr' ? 'Aller-retour' : currentLang === 'es' ? 'Ida y vuelta' : 'Round Trip'}
+              </button>
+            )}
           </div>
 
           {/* Floating Booking Bar */}
           <form onSubmit={handleBook} className={`home-search-bar ${tripType === 'round-trip' ? 'home-search-bar--roundtrip' : ''}`}>
-            {/* FROM - Fixed Departure from Airport */}
-            <div className="search-field search-field--fixed-airport">
-              <span className="search-field__label">
-                {currentLang === 'pt' ? 'Partida (Aeroporto)' : currentLang === 'de' ? 'Abfahrt (Flughafen)' : currentLang === 'fr' ? 'Départ (Aéroport)' : currentLang === 'es' ? 'Origen (Aeropuerto)' : 'From (Partida)'}
-              </span>
-              <div className="search-field__fixed-val">
-                <span className="fixed-val__icon">✈️</span>
-                <div className="fixed-val__text">
-                  <strong>Madeira Airport (FNC)</strong>
-                  <small>{currentLang === 'pt' ? 'Aeroporto Internacional Cristiano Ronaldo' : 'Cristiano Ronaldo International Airport'}</small>
-                </div>
-              </div>
-            </div>
-
-            {/* DESTINATION - Rich Dropdown */}
+            {/* FROM - Airport or any Destination */}
             <div className="search-field search-field--custom-dropdown">
               <DestinationDropdown
-                selectedId={destLoc}
+                selectedId={fromLoc}
                 tripType={tripType}
                 pickupTime={pickupTime}
                 passengers={passengers}
-                onChange={(newId) => setDestLoc(newId)}
-                label={currentLang === 'pt' ? 'Destino' : currentLang === 'de' ? 'Zielort' : currentLang === 'fr' ? 'Destination' : currentLang === 'es' ? 'Destino' : 'Destination'}
-                allowAirport={false}
-                disabledId="airport"
-                showPrice={true}
-                showDuration={true}
+                onChange={(newFrom) => {
+                  setFromLoc(newFrom);
+                  if (newFrom !== 'airport') {
+                    setDestLoc('airport');
+                    setTripType('one-way');
+                  } else if (destLoc === 'airport') {
+                    setDestLoc('funchal');
+                  }
+                }}
+                label={currentLang === 'pt' ? 'Partida' : currentLang === 'de' ? 'Abfahrt' : currentLang === 'fr' ? 'Départ' : currentLang === 'es' ? 'Origen' : 'From'}
+                allowAirport={true}
+                showPrice={fromLoc !== 'airport'}
+                showDuration={fromLoc !== 'airport'}
               />
             </div>
+
+            {/* DESTINATION - Rich Dropdown or Fixed Airport */}
+            {fromLoc === 'airport' ? (
+              <div className="search-field search-field--custom-dropdown">
+                <DestinationDropdown
+                  selectedId={destLoc}
+                  tripType={tripType}
+                  pickupTime={pickupTime}
+                  passengers={passengers}
+                  onChange={(newId) => setDestLoc(newId)}
+                  label={currentLang === 'pt' ? 'Destino' : currentLang === 'de' ? 'Zielort' : currentLang === 'fr' ? 'Destination' : currentLang === 'es' ? 'Destino' : 'Destination'}
+                  allowAirport={false}
+                  disabledId="airport"
+                  showPrice={true}
+                  showDuration={true}
+                />
+              </div>
+            ) : (
+              <div className="search-field search-field--fixed-airport">
+                <span className="search-field__label">
+                  {currentLang === 'pt' ? 'Destino (Aeroporto)' : currentLang === 'de' ? 'Zielort (Flughafen)' : currentLang === 'fr' ? 'Destination (Aéroport)' : currentLang === 'es' ? 'Destino (Aeropuerto)' : 'To (Airport)'}
+                </span>
+                <div className="search-field__fixed-val">
+                  <span className="fixed-val__icon">✈️</span>
+                  <div className="fixed-val__text">
+                    <strong>Madeira Airport (FNC)</strong>
+                    <small>{currentLang === 'pt' ? 'Aeroporto Internacional Cristiano Ronaldo' : 'Cristiano Ronaldo International Airport'}</small>
+                  </div>
+                </div>
+              </div>
+            )}
 
             {/* DATE */}
             <div className="search-field search-field--date search-field--departure-date">

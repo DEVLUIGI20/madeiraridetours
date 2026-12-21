@@ -164,52 +164,6 @@ export default function About() {
         </div>
       </section>
 
-      {/* ── Our Fleet ── */}
-      <section className="about-fleet-section container-constrained">
-        <span className="about-badge">{currentLang === 'pt' ? 'A NOSSA FROTA' : 'OUR VEHICLES'}</span>
-        <h2>{currentLang === 'pt' ? 'Confortável, moderna e sempre limpa' : 'Comfortable, modern and always clean'}</h2>
-        <p className="about-fleet-desc">
-          {currentLang === 'pt'
-            ? 'Dispomos de duas categorias de viaturas para corresponder a qualquer dimensão de grupo:'
-            : 'We operate two categories of vehicle to suit any group size:'}
-        </p>
-
-        <div className="about-fleet-grid">
-          <div className="about-fleet-card">
-            <div className="about-fleet-body">
-              <h3>{currentLang === 'pt' ? 'Viatura Standard (Até 4 Pax)' : 'Private Standard Van'}</h3>
-              <p>
-                {currentLang === 'pt'
-                  ? 'Até 4 passageiros + 4 malas de porão. Ar condicionado, assentos em pele e tomadas de carregamento. Perfeito para casais e pequenas famílias.'
-                  : 'Up to 4 passengers + 4 large suitcases. Climate controlled, leather seats, charging ports. Perfect for couples, families and small groups.'}
-              </p>
-              <ul>
-                <li>✓ Mercedes-Benz V-Class {currentLang === 'pt' ? 'ou equivalente' : 'or equivalent'}</li>
-                <li>✓ {currentLang === 'pt' ? 'Ar condicionado' : 'Air conditioning'}</li>
-                <li>✓ {currentLang === 'pt' ? 'Água engarrafada de cortesia' : 'Complimentary water'}</li>
-                <li>✓ {currentLang === 'pt' ? 'Serviço porta a porta' : 'Door-to-door service'}</li>
-              </ul>
-            </div>
-          </div>
-          <div className="about-fleet-card">
-            <div className="about-fleet-body">
-              <h3>{currentLang === 'pt' ? 'Viatura Executiva (Até 8 Pax)' : 'Executive Family Van'}</h3>
-              <p>
-                {currentLang === 'pt'
-                  ? 'Até 8 passageiros + 8 malas. Ideal para famílias numerosas, grupos de amigos ou viagens corporativas.'
-                  : 'Up to 8 passengers + 8 large suitcases. Ideal for larger families, groups of friends or corporate travel.'}
-              </p>
-              <ul>
-                <li>✓ Mercedes-Benz Sprinter {currentLang === 'pt' ? 'ou equivalente' : 'or equivalent'}</li>
-                <li>✓ {currentLang === 'pt' ? 'Grande capacidade de bagagem' : 'Extra luggage capacity'}</li>
-                <li>✓ {currentLang === 'pt' ? 'Ar condicionado' : 'Air conditioning'}</li>
-                <li>✓ {currentLang === 'pt' ? 'Água engarrafada de cortesia' : 'Complimentary water'}</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* ── CTA ── */}
       <section className="about-cta-section">
         <div className="container-constrained about-cta-inner">

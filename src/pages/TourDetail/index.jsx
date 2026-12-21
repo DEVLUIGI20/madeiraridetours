@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { TOURS_DATA } from '../../constants/toursCatalog';
+import { MADEIRA_ADVENTURES } from '../../constants/transfersCatalog';
 import ImagePlaceholder from '../../components/common/ImagePlaceholder';
+import DatePicker from '../../components/common/DatePicker';
+import PassengerPicker from '../../components/common/PassengerPicker';
 import { useLanguage } from '../../hooks/useLanguage';
 import './TourDetail.css';
 
@@ -13,11 +16,31 @@ export default function TourDetail() {
   const [date, setDate] = useState('');
   const [passengers, setPassengers] = useState(1);
 
-  const tour = TOURS_DATA.find((t) => t.id === id) || TOURS_DATA[0];
+  const foundTour = TOURS_DATA.find((t) => t.id === id);
+  const foundAdventure = !foundTour ? MADEIRA_ADVENTURES.find((a) => a.id === id) : null;
+  const tour = foundTour || (foundAdventure ? {
+    ...foundAdventure,
+    subtitle: foundAdventure.overview,
+    price: foundAdventure.price4,
+    rating: 5.0,
+    reviewsCount: 120,
+    itinerary: (foundAdventure.itinerary || []).map((step) => ({
+      time: step.time || '',
+      title: step.title || step.stop || '',
+      desc: step.desc || step.description || '',
+    })),
+    includes: foundAdventure.includes || [],
+  } : TOURS_DATA[0]);
+  const tourImages = Array.isArray(tour.image) ? tour.image : (tour.image ? [tour.image] : []);
+  const heroImage = tourImages[0] || '/images/hero-banner.webp';
+  const hasTieredPricing = Boolean(tour.price4 && tour.price8);
+  const estimatedTotal = hasTieredPricing
+    ? (passengers <= 4 ? tour.price4 : tour.price8)
+    : tour.price * passengers;
 
   const handleBook = (e) => {
     e.preventDefault();
-    navigate(`/booking?service=${tour.id}&date=${date}&pax=${passengers}`);
+    navigate(`/booking?service=${tour.id}&date=${date}&pax=${passengers}&price=${estimatedTotal}`);
   };
 
   return (
@@ -25,10 +48,10 @@ export default function TourDetail() {
       {/* ── Sub-Hero with Back Link & Title ── */}
       <section className="tour-detail-hero">
         <div className="tour-detail-hero-bg">
-          <ImagePlaceholder
-            src={tour.image}
+          <img
+            src={heroImage}
             alt={tour.title}
-            height="100%"
+            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
           />
           <div className="tour-detail-hero-overlay" />
         </div>
@@ -49,8 +72,14 @@ export default function TourDetail() {
             </div>
 
             <div className="tour-header-price-badge">
-              <strong className="price-val">€{tour.price}</strong>
-              <span className="price-unit">{currentLang === 'pt' ? 'por pessoa' : 'per person'}</span>
+              <strong className="price-val">€{estimatedTotal}</strong>
+              <span className="price-unit">
+                {hasTieredPricing
+                  ? (passengers <= 4
+                      ? (currentLang === 'pt' ? '1–4 passageiros' : '1–4 passengers')
+                      : (currentLang === 'pt' ? '5–8 passageiros' : '5–8 passengers'))
+                  : (currentLang === 'pt' ? 'por pessoa' : 'per person')}
+              </span>
             </div>
           </div>
         </div>
@@ -100,19 +129,38 @@ export default function TourDetail() {
                     ))}
                   </ul>
 
-                  {/* 4 Photo slots placeholders */}
+                  {/* Photo Gallery */}
                   <h3 className="section-mini-heading">
                     {currentLang === 'pt' ? 'Galeria de Fotografias' : 'Photo Gallery'}
                   </h3>
                   <div className="gallery-slots-grid">
-                    {[1, 2, 3, 4].map((slot) => (
-                      <ImagePlaceholder
-                        key={slot}
-                        alt={`${tour.title} photo slot ${slot}`}
-                        aspectRatio="16/10"
-                        label={`Photo ${slot}`}
-                      />
-                    ))}
+                    {tourImages.length > 0 ? (
+                      tourImages.map((imgSrc, idx) => (
+                        <div
+                          key={idx}
+                          style={{
+                            borderRadius: '12px',
+                            overflow: 'hidden',
+                            aspectRatio: '16/10',
+                          }}
+                        >
+                          <img
+                            src={imgSrc}
+                            alt={`${tour.title} — ${idx + 1}`}
+                            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                          />
+                        </div>
+                      ))
+                    ) : (
+                      [1, 2, 3, 4].map((slot) => (
+                        <ImagePlaceholder
+                          key={slot}
+                          alt={`${tour.title} photo slot ${slot}`}
+                          aspectRatio="16/10"
+                          label={`Photo ${slot}`}
+                        />
+                      ))
+                    )}
                   </div>
                 </div>
               )}
@@ -156,42 +204,49 @@ export default function TourDetail() {
               <h3>{currentLang === 'pt' ? 'Reservar Este Passeio' : 'Book This Tour'}</h3>
 
               <form onSubmit={handleBook} className="sidebar-form">
-                <label className="sidebar-label">
+                <div className="sidebar-label">
                   <span>{currentLang === 'pt' ? 'Data Pretendida' : 'Select Date'}</span>
-                  <input
-                    type="date"
-                    required
+                  <DatePicker
                     value={date}
-                    onChange={(e) => setDate(e.target.value)}
-                    className="sidebar-input"
+                    onChange={(newVal) => setDate(newVal)}
+                    minDate={new Date().toISOString().split('T')[0]}
+                    language={currentLang}
+                    placeholder="dd/mm/aaaa"
                   />
-                </label>
+                </div>
 
-                <label className="sidebar-label">
+                <div className="sidebar-label">
                   <span>{currentLang === 'pt' ? 'Passageiros' : 'Passengers'}</span>
-                  <select
+                  <PassengerPicker
                     value={passengers}
-                    onChange={(e) => setPassengers(Number(e.target.value))}
-                    className="sidebar-input"
-                  >
-                    {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
-                      <option key={n} value={n}>
-                        {n} {n === 1 
-                          ? (currentLang === 'pt' ? 'pessoa' : 'person') 
-                          : (currentLang === 'pt' ? 'pessoas' : 'people')}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                    onChange={(n) => setPassengers(n)}
+                    language={currentLang}
+                    min={1}
+                    max={8}
+                  />
+                </div>
 
                 <div className="sidebar-price-breakdown">
-                  <div className="breakdown-row">
-                    <span>{currentLang === 'pt' ? 'Preço por pessoa' : 'Price per person'}</span>
-                    <strong>€{tour.price}</strong>
-                  </div>
+                  {hasTieredPricing ? (
+                    <>
+                      <div className="breakdown-row">
+                        <span>1–4 {currentLang === 'pt' ? 'Passageiros' : 'Passengers'}</span>
+                        <strong>€{tour.price4}</strong>
+                      </div>
+                      <div className="breakdown-row">
+                        <span>5–8 {currentLang === 'pt' ? 'Passageiros' : 'Passengers'}</span>
+                        <strong>€{tour.price8}</strong>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="breakdown-row">
+                      <span>{currentLang === 'pt' ? 'Preço por pessoa' : 'Price per person'}</span>
+                      <strong>€{tour.price}</strong>
+                    </div>
+                  )}
                   <div className="breakdown-row total">
                     <span>{currentLang === 'pt' ? 'Total Estimado' : 'Estimated Total'}</span>
-                    <strong>€{tour.price * passengers}</strong>
+                    <strong>€{estimatedTotal}</strong>
                   </div>
                 </div>
 

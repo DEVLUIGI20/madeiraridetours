@@ -18,7 +18,11 @@ export default function Contact() {
       {/* ── Sub-Hero ── */}
       <section className="contact-mockup-hero">
         <div className="contact-hero-bg">
-          <ImagePlaceholder alt="Madeira Coast" height="100%" />
+          <img
+            src="/images/hero-banner.webp"
+            alt="Madeira Coast"
+            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+          />
           <div className="contact-hero-overlay" />
         </div>
         <div className="contact-hero-content container-constrained">
@@ -42,7 +46,7 @@ export default function Contact() {
               <div className="contact-info-icon">✉️</div>
               <div>
                 <h4>Email</h4>
-                <a href="mailto:info@madeiraridetours.com">info@madeiraridetours.com</a>
+                <a href="mailto:geral@madeiraridetours.pt">geral@madeiraridetours.pt</a>
               </div>
             </div>
 
@@ -118,14 +122,6 @@ export default function Contact() {
             )}
           </div>
 
-          {/* Right: Map Slot Placeholder */}
-          <div className="contact-map-card">
-            <ImagePlaceholder
-              alt="Madeira Location Map"
-              aspectRatio="1/1"
-              label={currentLang === 'pt' ? 'Sede no Funchal' : 'Funchal Headquarters'}
-            />
-          </div>
         </div>
       </section>
     </div>

@@ -297,18 +297,20 @@ export default function Booking() {
     }
 
     if (serviceParam === 'airport-transfer' || fromParam.includes('Airport') || dropoffParam) {
+      const lookupName = dropoffParam.includes('Airport') ? fromParam : dropoffParam;
       const loc = locations.find(
-        (l) => l.name === dropoffParam || l.id === dropoffParam
+        (l) => l.name === lookupName || l.id === lookupName
       ) || locations[0]; // Default Funchal
 
       const origin = fromParam || (currentLang === 'pt' ? 'Aeroporto da Madeira (FNC)' : 'Madeira Airport (FNC)');
       const destination = dropoffParam || loc.name;
+      const titleLocation = dropoffParam.includes('Airport') ? origin : destination;
       const isRoundTrip = tripTypeParam === 'round-trip';
       const fixedPrice = priceParam ? Number(priceParam) : (isRoundTrip ? loc.roundTripPrice : loc.oneWayPrice);
 
       return {
         id: 'airport-transfer',
-        title: `${bT.airportPrefix} ${destination}`,
+        title: `${bT.airportPrefix} ${titleLocation}`,
         type: SERVICE_TYPE.TRANSFER,
         isAirportTransfer: true,
         origin,
