@@ -19,6 +19,7 @@ export const bookingService = {
             phone
           )
         `)
+        .or('payment_status.eq.paid,payment_method.eq.quote_request,service_type.eq.custom_tour')
         .order('created_at', { ascending: false });
 
       if (error) {
@@ -65,7 +66,8 @@ export const bookingService = {
     try {
       const { data, error } = await supabase
         .from('bookings')
-        .select('id, total_amount, status, created_at, passengers');
+        .select('id, total_amount, status, payment_status, payment_method, service_type, created_at, passengers')
+        .or('payment_status.eq.paid,payment_method.eq.quote_request,service_type.eq.custom_tour');
 
       if (error) {
         throw error;
