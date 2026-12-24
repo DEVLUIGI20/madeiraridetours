@@ -602,7 +602,40 @@ export default function Admin() {
                           <strong className="vip-price-tag">{b.total_amount ? `${b.total_amount} €` : 'Quote'}</strong>
                         </td>
                         <td>
-                          <span className={`vip-status-tag ${b.status}`}>{b.status}</span>
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', alignItems: 'flex-start' }}>
+                            <span className={`vip-status-tag ${b.status}`}>
+                              {b.status === 'confirmed'
+                                ? 'Confirmada'
+                                : b.status === 'completed'
+                                  ? 'Concluída'
+                                  : b.status === 'cancelled'
+                                    ? 'Cancelada'
+                                    : b.status === 'pending'
+                                      ? 'Pendente'
+                                      : b.status}
+                            </span>
+                            <span
+                              className={`vip-payment-tag ${
+                                b.payment_status === 'paid'
+                                  ? 'paid'
+                                  : b.payment_method === 'quote_request'
+                                    ? 'quote'
+                                    : b.payment_status === 'expired' || b.payment_status === 'failed'
+                                      ? 'failed'
+                                      : 'unpaid'
+                              }`}
+                            >
+                              {b.payment_status === 'paid'
+                                ? 'Pago'
+                                : b.payment_method === 'quote_request'
+                                  ? 'Orçamento'
+                                  : b.payment_status === 'expired'
+                                    ? 'Expirado'
+                                    : b.payment_status === 'failed'
+                                      ? 'Falhou'
+                                      : 'Por pagar'}
+                            </span>
+                          </div>
                         </td>
                       </tr>
                     ))}
@@ -834,7 +867,40 @@ export default function Admin() {
                             </strong>
                           </td>
                           <td>
-                            <span className={`vip-status-tag ${b.status}`}>{b.status}</span>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', alignItems: 'flex-start' }}>
+                              <span className={`vip-status-tag ${b.status}`}>
+                                {b.status === 'confirmed'
+                                  ? 'Confirmada'
+                                  : b.status === 'completed'
+                                    ? 'Concluída'
+                                    : b.status === 'cancelled'
+                                      ? 'Cancelada'
+                                      : b.status === 'pending'
+                                        ? 'Pendente'
+                                        : b.status}
+                              </span>
+                              <span
+                                className={`vip-payment-tag ${
+                                  b.payment_status === 'paid'
+                                    ? 'paid'
+                                    : b.payment_method === 'quote_request'
+                                      ? 'quote'
+                                      : b.payment_status === 'expired' || b.payment_status === 'failed'
+                                        ? 'failed'
+                                        : 'unpaid'
+                                }`}
+                              >
+                                {b.payment_status === 'paid'
+                                  ? 'Pago'
+                                  : b.payment_method === 'quote_request'
+                                    ? 'Orçamento'
+                                    : b.payment_status === 'expired'
+                                      ? 'Expirado'
+                                      : b.payment_status === 'failed'
+                                        ? 'Falhou'
+                                        : 'Por pagar'}
+                              </span>
+                            </div>
                           </td>
                           <td style={{ textAlign: 'right' }}>
                             <div className="vip-actions-group">

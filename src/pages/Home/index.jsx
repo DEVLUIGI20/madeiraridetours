@@ -120,6 +120,7 @@ export default function Home() {
 
     const queryParams = new URLSearchParams({
       service: fromLoc === 'airport' || destLoc === 'airport' ? 'airport-transfer' : 'point-to-point-transfer',
+      locationId: activeLocationId,
       from: originLabel,
       dropoff: destLabel,
       tripType,

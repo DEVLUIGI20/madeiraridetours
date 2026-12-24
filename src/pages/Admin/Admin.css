@@ -826,6 +826,35 @@
   color: #4f46e5;
 }
 
+.vip-payment-tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.vip-payment-tag.paid {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.vip-payment-tag.unpaid {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.vip-payment-tag.failed {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.vip-payment-tag.quote {
+  background: #e0e7ff;
+  color: #4338ca;
+}
+
 /* Action buttons */
 .vip-actions-group {
   display: flex;

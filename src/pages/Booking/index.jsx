@@ -210,6 +210,8 @@ export default function Booking() {
   const paxParam = searchParams.get('pax') || '2';
   const fromParam = searchParams.get('from') || '';
   const dropoffParam = searchParams.get('dropoff') || '';
+  const locationIdParam = searchParams.get('locationId') || '';
+  const routeIdParam = searchParams.get('routeId') || '';
   const pickupParam = searchParams.get('pickup') || '';
   const priceParam = searchParams.get('price') || '';
   const ponchaStopParam = searchParams.get('ponchaStop') === 'true';
@@ -282,6 +284,7 @@ export default function Booking() {
       const p8 = Number(searchParams.get('price8') || priceParam || 55);
       return {
         id: 'point-to-point-transfer',
+        routeId: routeIdParam || null,
         title: `${fromParam} → ${dropoffParam}`,
         type: SERVICE_TYPE.TRANSFER,
         isAirportTransfer: false,
@@ -299,7 +302,7 @@ export default function Booking() {
     if (serviceParam === 'airport-transfer' || fromParam.includes('Airport') || dropoffParam) {
       const lookupName = dropoffParam.includes('Airport') ? fromParam : dropoffParam;
       const loc = locations.find(
-        (l) => l.name === lookupName || l.id === lookupName
+        (l) => (locationIdParam && l.id === locationIdParam) || l.name === lookupName || l.id === lookupName
       ) || locations[0]; // Default Funchal
 
       const origin = fromParam || (currentLang === 'pt' ? 'Aeroporto da Madeira (FNC)' : 'Madeira Airport (FNC)');
@@ -310,6 +313,7 @@ export default function Booking() {
 
       return {
         id: 'airport-transfer',
+        locationId: loc?.id || null,
         title: `${bT.airportPrefix} ${titleLocation}`,
         type: SERVICE_TYPE.TRANSFER,
         isAirportTransfer: true,
@@ -388,7 +392,7 @@ export default function Booking() {
       totalCalculatedPrice: defaultTour.price || 90,
       image: resolveImage(defaultTour.image),
     };
-  }, [serviceParam, fromParam, dropoffParam, tripTypeParam, priceParam, paxParam, pickupParam, locations, toursList, currentLang, bT]);
+  }, [serviceParam, fromParam, dropoffParam, locationIdParam, routeIdParam, tripTypeParam, priceParam, paxParam, pickupParam, locations, toursList, currentLang, bT]);
 
   // Form State
   const initialPickup = pickupParam || '';
@@ -550,6 +554,8 @@ export default function Booking() {
         service_type: currentService.type,
         service_id: currentService.id,
         service_title: currentService.title,
+        location_id: currentService.isAirportTransfer ? (currentService.locationId || null) : null,
+        route_id: currentService.isPointToPoint ? (currentService.routeId || null) : null,
         date: selectedDate,
         return_date: currentService.isRoundTrip ? (returnDate || null) : null,
         return_time: currentService.isRoundTrip ? (returnTime || null) : null,

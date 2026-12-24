@@ -199,12 +199,12 @@ export default function Transfers() {
             {currentLang === 'pt'
               ? 'Transfers privados porta a porta com motorista profissional por toda a Madeira.'
               : currentLang === 'de'
-                ? 'Private Inselausflüge, Touren zu Aussichtspunkten & Tür-zu-Tür-Hoteltransfers.'
+                ? 'Private Tür-zu-Tür-Transfers mit professionellem Fahrer auf ganz Madeira.'
                 : currentLang === 'fr'
-                  ? 'Excursions privées sur l’île, visites de belvédères et transferts porte-à-porte.'
+                  ? 'Transferts privés porte-à-porte avec chauffeur professionnel dans toute Madère.'
                   : currentLang === 'es'
-                    ? 'Excursiones privadas por la isla, miradores panorámicos y traslados puerta a puerta.'
-                    : 'Private island excursions, scenic viewpoint tours & door-to-door hotel transfers.'}
+                    ? 'Traslados privados puerta a puerta con conductor profesional por toda Madeira.'
+                    : 'Private door-to-door transfers with a professional driver across Madeira.'}
           </p>
         </div>
       </section>
@@ -216,7 +216,13 @@ export default function Transfers() {
             <p className="adventures-subtitle">
               {currentLang === 'pt'
                 ? 'Transfers privados diretos com motorista profissional. Escolha o seu trajeto abaixo.'
-                : 'Private direct transfers with a professional driver. Choose your route below.'}
+                : currentLang === 'de'
+                  ? 'Direkte Privattransfers mit professionellem Fahrer. Wählen Sie Ihre Strecke unten.'
+                  : currentLang === 'fr'
+                    ? 'Transferts privés directs avec chauffeur professionnel. Choisissez votre trajet ci-dessous.'
+                    : currentLang === 'es'
+                      ? 'Traslados privados directos con conductor profesional. Elija su ruta a continuación.'
+                      : 'Private direct transfers with a professional driver. Choose your route below.'}
             </p>
           </div>
 
@@ -232,88 +238,106 @@ export default function Transfers() {
               {
                 id: 'hotel-pico-arieiro-achada-teixeira-hotel',
                 titlePt: 'Hotel → Pico do Areeiro (buscar Achada do Teixeira) → Hotel',
-                title: 'Hotel → Pico do Areeiro (pickup Achada do Teixeira) → Hotel',
+                titleEn: 'Hotel → Pico do Areeiro (pickup Achada do Teixeira) → Hotel',
+                titleDe: 'Hotel → Pico do Areeiro (Abholung Achada do Teixeira) → Hotel',
+                titleFr: 'Hôtel → Pico do Areeiro (reprise Achada do Teixeira) → Hôtel',
+                titleEs: 'Hotel → Pico do Areeiro (recogida Achada do Teixeira) → Hotel',
                 from: 'Hotel',
                 dropoff: 'Pico do Areeiro / Achada do Teixeira',
                 price4: 130,
                 price8: 150,
                 tripType: 'round-trip',
-                image: '/images/hero-banner.webp',
               },
               {
                 id: 'hotel-pico-arieiro',
                 titlePt: 'Hotel → Pico do Areeiro',
-                title: 'Hotel → Pico do Areeiro',
+                titleEn: 'Hotel → Pico do Areeiro',
+                titleDe: 'Hotel → Pico do Areeiro',
+                titleFr: 'Hôtel → Pico do Areeiro',
+                titleEs: 'Hotel → Pico do Areeiro',
                 from: 'Hotel',
                 dropoff: 'Pico do Areeiro',
                 price4: 45,
                 price8: 55,
                 tripType: 'one-way',
-                image: '/images/hero-banner.webp',
               },
               {
                 id: 'calheta-funchal-calheta',
                 titlePt: 'Calheta → Funchal → Calheta (Ida e Volta)',
-                title: 'Calheta → Funchal → Calheta (Round Trip)',
+                titleEn: 'Calheta → Funchal → Calheta (Round Trip)',
+                titleDe: 'Calheta → Funchal → Calheta (Hin- und Rückfahrt)',
+                titleFr: 'Calheta → Funchal → Calheta (Aller-retour)',
+                titleEs: 'Calheta → Funchal → Calheta (Ida y Vuelta)',
                 from: 'Calheta',
                 dropoff: 'Funchal',
                 price4: 90,
                 price8: 110,
                 tripType: 'round-trip',
-                image: '/images/hero-banner.webp',
               },
               {
                 id: 'hotel-ponta-sao-lourenco',
                 titlePt: 'Hotel → Ponta de São Lourenço',
-                title: 'Hotel → Ponta de São Lourenço',
+                titleEn: 'Hotel → Ponta de São Lourenço',
+                titleDe: 'Hotel → Ponta de São Lourenço',
+                titleFr: 'Hôtel → Ponta de São Lourenço',
+                titleEs: 'Hotel → Ponta de São Lourenço',
                 from: 'Hotel',
                 dropoff: 'Ponta de São Lourenço',
                 price4: 50,
                 price8: 60,
                 tripType: 'one-way',
-                image: '/images/hero-banner.webp',
               },
               {
                 id: 'pico-arieiro-funchal',
                 titlePt: 'Pico do Areeiro → Funchal',
-                title: 'Pico do Areeiro → Funchal',
+                titleEn: 'Pico do Areeiro → Funchal',
+                titleDe: 'Pico do Areeiro → Funchal',
+                titleFr: 'Pico do Areeiro → Funchal',
+                titleEs: 'Pico do Areeiro → Funchal',
                 from: 'Pico do Areeiro',
                 dropoff: 'Funchal',
                 price4: 45,
                 price8: 55,
                 tripType: 'one-way',
-                image: '/images/hero-banner.webp',
               },
               {
                 id: 'santana-funchal',
                 titlePt: 'Santana → Funchal',
-                title: 'Santana → Funchal',
+                titleEn: 'Santana → Funchal',
+                titleDe: 'Santana → Funchal',
+                titleFr: 'Santana → Funchal',
+                titleEs: 'Santana → Funchal',
                 from: 'Santana',
                 dropoff: 'Funchal',
                 price4: 60,
                 price8: 75,
                 tripType: 'one-way',
-                image: '/images/hero-banner.webp',
               },
             ].map((item) => {
-              const title = currentLang === 'pt' ? item.titlePt : item.title;
-              const passengersLabel = currentLang === 'pt' ? 'Passageiros' : 'Passengers';
-              const bookLabel = currentLang === 'pt' ? 'Reservar' : 'Book';
-
-              const handleBookTransfer = () => {
-                const params = new URLSearchParams({
-                  service: 'point-to-point-transfer',
-                  from: item.from,
-                  dropoff: item.dropoff,
-                  tripType: item.tripType,
-                  pax: '2',
-                  price: String(item.price4),
-                });
-                navigate(`/booking?${params.toString()}`);
-              };
+              const durationLabel =
+                item.tripType === 'round-trip'
+                  ? (currentLang === 'pt'
+                    ? 'Ida e Volta'
+                    : currentLang === 'de'
+                      ? 'Hin- und Rückfahrt'
+                      : currentLang === 'fr'
+                        ? 'Aller-retour'
+                        : currentLang === 'es'
+                          ? 'Ida y vuelta'
+                          : 'Round Trip')
+                  : (currentLang === 'pt'
+                    ? 'Só Ida'
+                    : currentLang === 'de'
+                      ? 'Einfache Fahrt'
+                      : currentLang === 'fr'
+                        ? 'Aller simple'
+                        : currentLang === 'es'
+                          ? 'Solo ida'
+                          : 'One Way');
 
               const bookingParams = new URLSearchParams({
                 service: 'point-to-point-transfer',
+                routeId: item.id,
                 from: item.from,
                 dropoff: item.dropoff,
                 tripType: item.tripType,
@@ -328,26 +352,47 @@ export default function Transfers() {
                   key={item.id}
                   tour={{
                     id: item.id,
-                    title: item.title,
-                    titlePt: item.titlePt,
+                    title: item.titlePt,
+                    titleEn: item.titleEn,
+                    titleDe: item.titleDe,
+                    titleFr: item.titleFr,
+                    titleEs: item.titleEs,
                     category: '',
-                    subtitle: 'Private direct transfer with a professional driver.',
-                    subtitlePt: 'Transfer privado direto com motorista profissional.',
-                    duration: item.tripType === 'round-trip' ? 'Ida e Volta' : 'Só Ida',
+                    subtitle: 'Transfer privado direto com motorista profissional.',
+                    subtitleEn: 'Private direct transfer with a professional driver.',
+                    subtitleDe: 'Direkter Privattransfer mit professionellem Fahrer.',
+                    subtitleFr: 'Transfert privé direct avec chauffeur professionnel.',
+                    subtitleEs: 'Traslado privado directo con conductor profesional.',
+                    duration: durationLabel,
                     price: item.price4,
                     price4: item.price4,
                     price8: item.price8,
                     image: '/images/transfer-chauffeur.jpg',
                     bookingUrl: `/booking?${bookingParams.toString()}`,
                     highlights: [
+                      `1–4 Passageiros: ${item.price4}€`,
+                      `5–8 Passageiros: ${item.price8}€`,
+                      'Recolha direta no local indicado',
+                    ],
+                    highlightsEn: [
                       `1–4 Passengers: ${item.price4}€`,
                       `5–8 Passengers: ${item.price8}€`,
                       'Direct pickup at your location',
                     ],
-                    highlightsPt: [
-                      `1–4 Passageiros: ${item.price4}€`,
-                      `5–8 Passageiros: ${item.price8}€`,
-                      'Recolha direta no local indicado',
+                    highlightsDe: [
+                      `1–4 Passagiere: ${item.price4}€`,
+                      `5–8 Passagiere: ${item.price8}€`,
+                      'Direkte Abholung am gewünschten Ort',
+                    ],
+                    highlightsFr: [
+                      `1–4 Passagers : ${item.price4}€`,
+                      `5–8 Passagers : ${item.price8}€`,
+                      'Prise en charge directe au lieu indiqué',
+                    ],
+                    highlightsEs: [
+                      `1–4 Pasajeros: ${item.price4}€`,
+                      `5–8 Pasajeros: ${item.price8}€`,
+                      'Recogida directa en el lugar indicado',
                     ],
                   }}
                 />

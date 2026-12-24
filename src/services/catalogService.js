@@ -198,6 +198,22 @@ export async function getAdventureRoutes() {
 export async function getAirportLocations() {
   if (cache.airportLocations) return cache.airportLocations;
 
+  const ALLOWED_AIRPORT_IDS = new Set([
+    'funchal',
+    'santa-cruz',
+    'machico',
+    'santana',
+    'camara-de-lobos',
+    'ribeira-brava',
+    'ponta-do-sol',
+    'calheta',
+    'sao-vicente',
+    'porto-moniz',
+    'santo-antonio-da-serra',
+    'paul-do-mar',
+    'jardim-do-mar',
+  ]);
+
   try {
     if (supabase) {
       const { data, error } = await supabase
@@ -215,22 +231,6 @@ export async function getAirportLocations() {
           if (r === 'mountain') return 'mountain';
           return 'south-west';
         };
-
-const ALLOWED_AIRPORT_IDS = new Set([
-  'funchal',
-  'santa-cruz',
-  'machico',
-  'santana',
-  'camara-de-lobos',
-  'ribeira-brava',
-  'ponta-do-sol',
-  'calheta',
-  'sao-vicente',
-  'porto-moniz',
-  'santo-antonio-da-serra',
-  'paul-do-mar',
-  'jardim-do-mar',
-]);
 
         // Map database columns to app schema
         const mapped = data
