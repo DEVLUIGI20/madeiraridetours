@@ -572,13 +572,7 @@ export default function Booking() {
         notes: customerNotes ? sanitizeText(customerNotes) : null,
       };
 
-      if (selectedPaymentMethod === PAYMENT_METHOD.PAYPAL) {
-        alert(currentLang === 'pt' ? 'Integração PayPal iniciada...' : 'PayPal integration is initialized...');
-        navigate(ROUTES.BOOKING_SUCCESS + '?ref=' + bookingPayload.ref + '&pm=paypal');
-        return;
-      }
-
-      // Default: Stripe card checkout
+      // Default: Stripe checkout (Card, MB WAY, Apple Pay, Google Pay via Dashboard)
       await paymentService.startCheckout({
         booking: bookingPayload,
         customer: customerData,
@@ -926,29 +920,10 @@ export default function Booking() {
                     </div>
 
                     <div className="card-brands">
-                      <span className="brand-badge mbway-badge" title="MB WAY / Card">MB</span>
+                      <span className="brand-badge mbway-badge" title="MB WAY">MB WAY</span>
                       <span className="brand-badge visa-badge" title="Visa">VISA</span>
                       <span className="brand-badge mc-badge" title="MasterCard">MC</span>
                     </div>
-                  </label>
-
-                  {/* PayPal */}
-                  <label
-                    className={`payment-option ${selectedPaymentMethod === PAYMENT_METHOD.PAYPAL ? 'active' : ''}`}
-                  >
-                    <div className="option-radio-group">
-                      <input
-                        type="radio"
-                        name="paymentMethod"
-                        value={PAYMENT_METHOD.PAYPAL}
-                        checked={selectedPaymentMethod === PAYMENT_METHOD.PAYPAL}
-                        onChange={() => setSelectedPaymentMethod(PAYMENT_METHOD.PAYPAL)}
-                        className="payment-radio"
-                      />
-                      <span className="payment-label-text">{bT.paypal}</span>
-                    </div>
-
-                    <span className="paypal-logo-text">PayPal</span>
                   </label>
                 </div>
               </div>

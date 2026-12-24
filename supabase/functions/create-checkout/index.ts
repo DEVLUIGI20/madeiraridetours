@@ -564,7 +564,7 @@ serve(async (req: Request) => {
 
     try {
       const session = await stripe.checkout.sessions.create({
-        payment_method_types: ['card'],
+        // Dynamic payment methods enabled in Stripe Dashboard (Card, MB WAY, Apple Pay, Google Pay, etc.)
         mode: 'payment',
         customer_email: customer.email.trim().toLowerCase(),
         line_items: [
