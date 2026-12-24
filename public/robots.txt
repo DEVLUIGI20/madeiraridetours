@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin/login
+Disallow: /booking/success
+Disallow: /booking/cancel
+
+Sitemap: https://madeiraridetours.com/sitemap.xml
