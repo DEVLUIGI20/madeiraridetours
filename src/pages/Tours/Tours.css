@@ -142,7 +142,7 @@
 }
 
 /* ── Mobile Optimization for Tours ── */
-@media (max-width: 640px) {
+@media (max-width: 768px) {
   .tours-hero-banner {
     min-height: 180px;
     margin-bottom: 18px;
@@ -157,15 +157,24 @@
     align-items: stretch;
     gap: 12px;
     margin-bottom: 20px;
+    max-width: 100%;
+    overflow: hidden;
   }
 
   .tours-categories-pills {
     display: flex;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
     overflow-x: auto;
+    overflow-y: hidden;
     flex-wrap: nowrap;
-    padding: 4px 16px 8px;
-    margin: 0 -16px; /* Bleed to screen edges for seamless horizontal swiping */
+    padding: 4px 16px 10px;
+    margin: 0;
     -webkit-overflow-scrolling: touch;
+    touch-action: pan-x;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
     scrollbar-width: none;
     gap: 8px;
   }
@@ -175,7 +184,8 @@
   }
 
   .category-pill {
-    flex-shrink: 0;
+    flex: 0 0 auto;
+    scroll-snap-align: start;
     padding: 8px 14px;
     font-size: 0.82rem;
     white-space: nowrap;

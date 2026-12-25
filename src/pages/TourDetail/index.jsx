@@ -3,6 +3,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { TOURS_DATA } from '../../constants/toursCatalog';
 import { MADEIRA_ADVENTURES } from '../../constants/transfersCatalog';
 import { getTours } from '../../services/catalogService';
+import { supabase } from '../../lib/supabase';
 import ImagePlaceholder from '../../components/common/ImagePlaceholder';
 import DatePicker from '../../components/common/DatePicker';
 import PassengerPicker from '../../components/common/PassengerPicker';
@@ -13,10 +14,18 @@ export default function TourDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { currentLang } = useLanguage();
-  const [activeTab, setActiveTab] = useState('overview'); // 'overview', 'itinerary', 'includes'
+  const [activeTab, setActiveTab] = useState('overview'); // 'overview', 'itinerary', 'includes', 'reviews'
   const [date, setDate] = useState('');
   const [passengers, setPassengers] = useState(1);
   const [toursList, setToursList] = useState(TOURS_DATA);
+  const [reviews, setReviews] = useState([]);
+  const [reviewsLoading, setReviewsLoading] = useState(false);
+  const [reviewName, setReviewName] = useState('');
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewHoverRating, setReviewHoverRating] = useState(0);
+  const [reviewComment, setReviewComment] = useState('');
+  const [reviewSubmitting, setReviewSubmitting] = useState(false);
+  const [reviewFeedback, setReviewFeedback] = useState(null); // { type: 'success' | 'error', text: string }
 
   useEffect(() => {
     let isMounted = true;
@@ -105,11 +114,153 @@ export default function TourDetail() {
   const estimatedTotal = hasTieredPricing
     ? (passengers <= 4 ? price4Num : price8Num)
     : basePriceNum * passengers;
-  const ratingValue = Number.isFinite(Number(tour.rating)) ? Number(tour.rating) : 5.0;
-  const reviewsCountValue = tour.reviewsCount ?? tour.reviews_count ?? 120;
+  const ratingValue = reviews.length > 0
+    ? reviews.reduce((sum, r) => sum + (Number(r.rating) || 0), 0) / reviews.length
+    : (Number.isFinite(Number(tour.rating)) ? Number(tour.rating) : 5.0);
+  const reviewsCountValue = reviews.length;
   const safeItinerary = Array.isArray(tour.itinerary) ? tour.itinerary : [];
   const safeHighlights = Array.isArray(displayHighlights) ? displayHighlights : [];
   const safeIncludes = Array.isArray(displayIncludes) ? displayIncludes : [];
+
+  useEffect(() => {
+    let isMounted = true;
+    const activeTourId = tour?.id;
+    if (!supabase || !activeTourId) return undefined;
+
+    setReviewsLoading(true);
+    supabase
+      .from('tour_reviews')
+      .select('id, customer_name, rating, comment, created_at')
+      .eq('tour_id', activeTourId)
+      .eq('approved', true)
+      .order('created_at', { ascending: false })
+      .then(({ data, error }) => {
+        if (!isMounted) return;
+        if (!error && Array.isArray(data)) {
+          setReviews(data);
+        } else if (error) {
+          console.warn('[TourDetail] Error fetching reviews:', error.message);
+        }
+        setReviewsLoading(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [tour?.id]);
+
+  const handleReviewSubmit = async (e) => {
+    e.preventDefault();
+    setReviewFeedback(null);
+
+    const trimmedName = reviewName.trim();
+    const trimmedComment = reviewComment.trim();
+
+    if (trimmedName.length < 2) {
+      setReviewFeedback({
+        type: 'error',
+        text: pickLang(
+          'Por favor, indique o seu nome (mínimo 2 caracteres).',
+          'Please enter your name (at least 2 characters).',
+          'Bitte geben Sie Ihren Namen ein (mind. 2 Zeichen).',
+          'Veuillez saisir votre nom (au moins 2 caractères).',
+          'Por favor, introduzca su nombre (mínimo 2 caracteres).'
+        ),
+      });
+      return;
+    }
+
+    if (trimmedComment.length < 5) {
+      setReviewFeedback({
+        type: 'error',
+        text: pickLang(
+          'Por favor, escreva um comentário (mínimo 5 caracteres).',
+          'Please write a comment (at least 5 characters).',
+          'Bitte schreiben Sie einen Kommentar (mind. 5 Zeichen).',
+          'Veuillez écrire un commentaire (au moins 5 caractères).',
+          'Por favor, escriba un comentario (mínimo 5 caracteres).'
+        ),
+      });
+      return;
+    }
+
+    if (!supabase) {
+      setReviewFeedback({
+        type: 'error',
+        text: pickLang(
+          'Serviço de avaliações indisponível neste momento.',
+          'Reviews service is currently unavailable.',
+          'Bewertungsdienst ist derzeit nicht verfügbar.',
+          'Le service d’avis est actuellement indisponible.',
+          'El servicio de reseñas no está disponible en este momento.'
+        ),
+      });
+      return;
+    }
+
+    setReviewSubmitting(true);
+    try {
+      const { data, error } = await supabase
+        .from('tour_reviews')
+        .insert([
+          {
+            tour_id: tour.id,
+            customer_name: trimmedName,
+            rating: reviewRating,
+            comment: trimmedComment,
+          },
+        ])
+        .select('id, customer_name, rating, comment, created_at')
+        .single();
+
+      if (error) throw error;
+
+      if (data) {
+        setReviews((prev) => [data, ...prev]);
+      }
+      setReviewName('');
+      setReviewRating(5);
+      setReviewComment('');
+      setReviewFeedback({
+        type: 'success',
+        text: pickLang(
+          'Obrigado pela sua avaliação!',
+          'Thank you for your review!',
+          'Vielen Dank für Ihre Bewertung!',
+          'Merci pour votre avis !',
+          '¡Gracias por su reseña!'
+        ),
+      });
+    } catch (err) {
+      console.error('[TourDetail] Review submit error:', err);
+      setReviewFeedback({
+        type: 'error',
+        text: pickLang(
+          'Não foi possível enviar a avaliação. Tente novamente.',
+          'Could not submit your review. Please try again.',
+          'Bewertung konnte nicht gesendet werden. Bitte versuchen Sie es erneut.',
+          "Impossible d'envoyer l'avis. Veuillez réessayer.",
+          'No se pudo enviar la reseña. Inténtelo de nuevo.'
+        ),
+      });
+    } finally {
+      setReviewSubmitting(false);
+    }
+  };
+
+  const formatReviewDate = (isoDate) => {
+    if (!isoDate) return '';
+    try {
+      const localeMap = { pt: 'pt-PT', en: 'en-GB', de: 'de-DE', fr: 'fr-FR', es: 'es-ES' };
+      return new Date(isoDate).toLocaleDateString(localeMap[currentLang] || 'pt-PT', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      });
+    } catch {
+      return '';
+    }
+  };
 
   const handleBook = (e) => {
     e.preventDefault();
@@ -137,11 +288,33 @@ export default function TourDetail() {
             <div>
               <h1 className="tour-detail-title">{displayTitle}</h1>
               <p className="tour-detail-subtitle">{displaySubtitle}</p>
-              <div className="tour-detail-rating">
+              <button
+                type="button"
+                className="tour-detail-rating"
+                onClick={() => {
+                  setActiveTab('reviews');
+                  document.querySelector('.tour-nav-tabs')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }}
+                style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', font: 'inherit' }}
+              >
                 <span className="star-icon">★</span>
-                <strong>{ratingValue.toFixed(1)}</strong>
-                <span>({reviewsCountValue} {pickLang('avaliações', 'reviews', 'Bewertungen', 'avis', 'reseñas')})</span>
-              </div>
+                {reviewsCountValue > 0 ? (
+                  <>
+                    <strong>{ratingValue.toFixed(1)}</strong>
+                    <span>
+                      ({reviewsCountValue}{' '}
+                      {reviewsCountValue === 1
+                        ? pickLang('avaliação', 'review', 'Bewertung', 'avis', 'reseña')
+                        : pickLang('avaliações', 'reviews', 'Bewertungen', 'avis', 'reseñas')}
+                      )
+                    </span>
+                  </>
+                ) : (
+                  <span style={{ textDecoration: 'underline', textUnderlineOffset: '3px' }}>
+                    {pickLang('Seja o primeiro a avaliar', 'Be the first to review', 'Erste Bewertung schreiben', 'Soyez le premier à donner un avis', 'Sé el primero en opinar')}
+                  </span>
+                )}
+              </button>
             </div>
 
             <div className="tour-header-price-badge">
@@ -184,6 +357,14 @@ export default function TourDetail() {
                 onClick={() => setActiveTab('includes')}
               >
                 {pickLang('Incluído', 'Includes', 'Inbegriffen', 'Inclus', 'Incluido')}
+              </button>
+              <button
+                type="button"
+                className={`tour-tab-btn ${activeTab === 'reviews' ? 'active' : ''}`}
+                onClick={() => setActiveTab('reviews')}
+              >
+                {pickLang('Avaliações', 'Reviews', 'Bewertungen', 'Avis', 'Reseñas')}
+                {reviewsCountValue > 0 ? ` (${reviewsCountValue})` : ''}
               </button>
             </div>
 
@@ -243,7 +424,6 @@ export default function TourDetail() {
                   <div className="itinerary-timeline">
                     {safeItinerary.map((step, idx) => (
                       <div key={idx} className="timeline-item">
-                        <div className="timeline-time">{step.time}</div>
                         <div className="timeline-card">
                           <h4>{pickLang(step.titlePt || step.title, step.titleEn || step.title, step.titleDe, step.titleFr, step.titleEs)}</h4>
                           <p>{pickLang(step.descPt || step.desc, step.descEn || step.desc, step.descDe, step.descFr, step.descEs)}</p>
@@ -266,6 +446,145 @@ export default function TourDetail() {
                       </li>
                     ))}
                   </ul>
+                </div>
+              )}
+
+              {activeTab === 'reviews' && (
+                <div className="reviews-tab-pane">
+                  {/* Summary + Write Review Form */}
+                  <div className="review-form-card">
+                    <h3 className="review-form-title">
+                      {pickLang('Deixe a sua Avaliação', 'Leave a Review', 'Bewertung abgeben', 'Laisser un avis', 'Deje su reseña')}
+                    </h3>
+
+                    <form onSubmit={handleReviewSubmit} className="review-form">
+                      <div className="review-field">
+                        <span className="review-label">
+                          {pickLang('Classificação', 'Rating', 'Bewertung', 'Note', 'Puntuación')}
+                        </span>
+                        <div className="star-picker" role="radiogroup" aria-label="Rating">
+                          {[1, 2, 3, 4, 5].map((star) => {
+                            const active = star <= (reviewHoverRating || reviewRating);
+                            return (
+                              <button
+                                key={star}
+                                type="button"
+                                className={`star-picker-btn ${active ? 'active' : ''}`}
+                                onClick={() => setReviewRating(star)}
+                                onMouseEnter={() => setReviewHoverRating(star)}
+                                onMouseLeave={() => setReviewHoverRating(0)}
+                                aria-label={`${star} / 5`}
+                                aria-checked={reviewRating === star}
+                                role="radio"
+                              >
+                                ★
+                              </button>
+                            );
+                          })}
+                          <span className="star-picker-value">{reviewRating}/5</span>
+                        </div>
+                      </div>
+
+                      <div className="review-field">
+                        <label htmlFor="review-name" className="review-label">
+                          {pickLang('O seu nome', 'Your name', 'Ihr Name', 'Votre nom', 'Su nombre')}
+                        </label>
+                        <input
+                          id="review-name"
+                          type="text"
+                          required
+                          maxLength={80}
+                          value={reviewName}
+                          onChange={(e) => setReviewName(e.target.value)}
+                          placeholder={pickLang('Ex: Maria Silva', 'e.g. John Smith', 'z.B. Anna Müller', 'Ex: Sophie Martin', 'Ej: Carlos García')}
+                          className="sidebar-input"
+                        />
+                      </div>
+
+                      <div className="review-field">
+                        <label htmlFor="review-comment" className="review-label">
+                          {pickLang('A sua experiência', 'Your experience', 'Ihre Erfahrung', 'Votre expérience', 'Su experiencia')}
+                        </label>
+                        <textarea
+                          id="review-comment"
+                          rows={3}
+                          required
+                          maxLength={800}
+                          value={reviewComment}
+                          onChange={(e) => setReviewComment(e.target.value)}
+                          placeholder={pickLang(
+                            'Conte como foi o passeio...',
+                            'Share how your tour went...',
+                            'Erzählen Sie, wie Ihre Tour war...',
+                            'Racontez comment s’est passé le circuit...',
+                            'Cuente cómo fue su tour...'
+                          )}
+                          className="sidebar-input review-textarea"
+                        />
+                      </div>
+
+                      {reviewFeedback && (
+                        <div className={`review-feedback ${reviewFeedback.type}`}>
+                          {reviewFeedback.text}
+                        </div>
+                      )}
+
+                      <button type="submit" disabled={reviewSubmitting} className="sidebar-cta-btn review-submit-btn">
+                        {reviewSubmitting
+                          ? pickLang('A enviar...', 'Submitting...', 'Wird gesendet...', 'Envoi...', 'Enviando...')
+                          : pickLang('Publicar Avaliação', 'Submit Review', 'Bewertung senden', 'Publier l’avis', 'Publicar reseña')}
+                      </button>
+                    </form>
+                  </div>
+
+                  {/* Reviews List */}
+                  <div className="reviews-list-section">
+                    <h3 className="section-mini-heading">
+                      {pickLang('Avaliações de Clientes', 'Customer Reviews', 'Kundenbewertungen', 'Avis clients', 'Reseñas de clientes')}
+                      {reviewsCountValue > 0 ? ` (${reviewsCountValue})` : ''}
+                    </h3>
+
+                    {reviewsLoading ? (
+                      <p className="reviews-empty">
+                        {pickLang('A carregar avaliações...', 'Loading reviews...', 'Bewertungen werden geladen...', 'Chargement des avis...', 'Cargando reseñas...')}
+                      </p>
+                    ) : reviews.length === 0 ? (
+                      <p className="reviews-empty">
+                        {pickLang(
+                          'Ainda não existem avaliações para este passeio. Seja o primeiro a partilhar a sua experiência!',
+                          'No reviews for this tour yet. Be the first to share your experience!',
+                          'Noch keine Bewertungen für diese Tour. Teilen Sie als Erster Ihre Erfahrung!',
+                          "Aucun avis pour ce circuit pour l'instant. Soyez le premier à partager votre expérience !",
+                          'Todavía no hay reseñas para este tour. ¡Sé el primero en compartir tu experiencia!'
+                        )}
+                      </p>
+                    ) : (
+                      <div className="reviews-list">
+                        {reviews.map((rev) => (
+                          <article key={rev.id} className="review-card">
+                            <div className="review-card-header">
+                              <div className="review-author">
+                                <span className="review-avatar" aria-hidden="true">
+                                  {(rev.customer_name || '?').trim().charAt(0).toUpperCase()}
+                                </span>
+                                <div>
+                                  <strong className="review-author-name">{rev.customer_name}</strong>
+                                  <span className="review-date">{formatReviewDate(rev.created_at)}</span>
+                                </div>
+                              </div>
+                              <div className="review-stars" aria-label={`${rev.rating} / 5`}>
+                                {'★'.repeat(Math.max(1, Math.min(5, Number(rev.rating) || 5)))}
+                                <span className="review-stars-empty">
+                                  {'★'.repeat(Math.max(0, 5 - (Number(rev.rating) || 5)))}
+                                </span>
+                              </div>
+                            </div>
+                            <p className="review-comment">{rev.comment}</p>
+                          </article>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </div>
               )}
             </div>
