@@ -263,10 +263,57 @@ export async function getAirportLocations() {
   return filteredFallback;
 }
 
+/**
+ * Fetch aggregated approved review ratings per tour_id from Supabase 'tour_reviews'
+ * @returns {Promise<Record<string, { avg: number, count: number }>>}
+ */
+export async function getTourRatingsMap({ forceRefresh = false } = {}) {
+  const now = Date.now();
+  if (!forceRefresh && cache.tourRatings && (now - (cache.tourRatingsFetchedAt || 0) < 2 * 60 * 1000)) {
+    return cache.tourRatings;
+  }
+
+  const map = {};
+  try {
+    if (supabase) {
+      const { data, error } = await supabase
+        .from('tour_reviews')
+        .select('tour_id, rating')
+        .eq('approved', true);
+
+      if (!error && Array.isArray(data)) {
+        const totals = {};
+        for (const row of data) {
+          const tid = row.tour_id;
+          const r = Number(row.rating);
+          if (!tid || !Number.isFinite(r) || r < 1 || r > 5) continue;
+          if (!totals[tid]) totals[tid] = { sum: 0, count: 0 };
+          totals[tid].sum += r;
+          totals[tid].count += 1;
+        }
+        for (const [tid, stats] of Object.entries(totals)) {
+          map[tid] = {
+            avg: stats.sum / stats.count,
+            count: stats.count,
+          };
+        }
+        cache.tourRatings = map;
+        cache.tourRatingsFetchedAt = now;
+        return map;
+      }
+    }
+  } catch (err) {
+    console.warn('[catalogService] Error fetching tour_reviews ratings:', err);
+  }
+
+  return map;
+}
+
 export default {
   getTours,
   getTransferCatalog,
   getAdventureRoutes,
   getAirportLocations,
+  getTourRatingsMap,
 };
 

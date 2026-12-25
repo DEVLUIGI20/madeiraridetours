@@ -244,10 +244,34 @@
   border-top: 1px solid #f1f5f9;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.tour-card-mockup__rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.85rem;
+  color: #0f172a;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.tour-card-mockup__star {
+  color: #f59e0b;
+  font-size: 0.98rem;
+  line-height: 1;
+}
+
+.tour-card-mockup__review-count {
+  color: #64748b;
+  font-weight: 500;
+  font-size: 0.8rem;
 }
 
 .tour-card-mockup__btn {
+  margin-left: auto;
   background: var(--color-primary);
   color: #ffffff;
   font-size: 0.82rem;

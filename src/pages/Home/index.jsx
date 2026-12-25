@@ -3,7 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { TOURS_DATA } from '../../constants/toursCatalog';
 import { makeWhatsAppUrl } from '../../constants';
 import { AIRPORT_TRANSFER_LOCATIONS } from '../../constants/transfersCatalog';
-import { getAirportLocations, getTours } from '../../services/catalogService';
+import { getAirportLocations, getTours, getTourRatingsMap } from '../../services/catalogService';
 import { bookingService } from '../../services/bookingService';
 import { useLanguage } from '../../hooks/useLanguage';
 import TourCard from '../../components/common/TourCard';
@@ -36,6 +36,7 @@ export default function Home() {
   const [locations, setLocations] = useState(AIRPORT_TRANSFER_LOCATIONS);
   const [blockedDates, setBlockedDates] = useState([]);
   const [allTours, setAllTours] = useState(TOURS_DATA);
+  const [ratingsMap, setRatingsMap] = useState({});
 
   useEffect(() => {
     let isMounted = true;
@@ -52,6 +53,11 @@ export default function Home() {
     getTours().then((liveTours) => {
       if (isMounted && liveTours && liveTours.length > 0) {
         setAllTours(liveTours);
+      }
+    });
+    getTourRatingsMap().then((map) => {
+      if (isMounted && map) {
+        setRatingsMap(map);
       }
     });
     return () => {
@@ -486,7 +492,7 @@ export default function Home() {
 
         <div className="experiences-grid">
           {featuredTours.map((tour) => (
-            <TourCard key={tour.id} tour={tour} />
+            <TourCard key={tour.id} tour={tour} reviewStats={ratingsMap[tour.id] || null} />
           ))}
         </div>
       </section>

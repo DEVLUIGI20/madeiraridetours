@@ -35,7 +35,7 @@ function pick(lang, { pt, en, de, fr, es }) {
   return en || pt; // default EN
 }
 
-export default function TourCard({ tour }) {
+export default function TourCard({ tour, reviewStats = null }) {
   const { currentLang, t } = useLanguage();
   const {
     id,
@@ -215,8 +215,19 @@ export default function TourCard({ tour }) {
           </ul>
         )}
 
-        {/* Footer: book button */}
+        {/* Footer: rating + book button */}
         <div className="tour-card-mockup__footer">
+          {reviewStats && reviewStats.count > 0 && (
+            <Link
+              to={`/tours/${id}`}
+              className="tour-card-mockup__rating"
+              aria-label={`${reviewStats.avg.toFixed(1)} / 5 (${reviewStats.count})`}
+            >
+              <span className="tour-card-mockup__star" aria-hidden="true">★</span>
+              <strong>{reviewStats.avg.toFixed(1)}</strong>
+              <span className="tour-card-mockup__review-count">({reviewStats.count})</span>
+            </Link>
+          )}
           <Link to={tour.bookingUrl || `/booking?service=${id}`} className="tour-card-mockup__btn">
             {bookText}
           </Link>

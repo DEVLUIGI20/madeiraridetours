@@ -2,7 +2,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { TOURS_DATA, TOUR_CATEGORIES } from '../../constants/toursCatalog';
 import { MADEIRA_ADVENTURES } from '../../constants/transfersCatalog';
 import { makeWhatsAppUrl } from '../../constants';
-import { getTours } from '../../services/catalogService';
+import { getTours, getTourRatingsMap } from '../../services/catalogService';
 
 const ADVENTURE_TOUR_IDS = [
   'cabo-girao-southern-viewpoints',
@@ -58,6 +58,7 @@ export default function Tours() {
   );
 
   const [toursList, setToursList] = useState(TOURS_DATA);
+  const [ratingsMap, setRatingsMap] = useState({});
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [sortBy, setSortBy] = useState('popular');
 
@@ -67,6 +68,11 @@ export default function Tours() {
     getTours().then((data) => {
       if (isMounted && data && data.length > 0) {
         setToursList(data);
+      }
+    });
+    getTourRatingsMap().then((map) => {
+      if (isMounted && map) {
+        setRatingsMap(map);
       }
     });
     return () => {
@@ -269,7 +275,7 @@ export default function Tours() {
         ) : (
           <div className="tours-grid-mockup">
             {filteredTours.map((tour) => (
-              <TourCard key={tour.id} tour={tour} />
+              <TourCard key={tour.id} tour={tour} reviewStats={ratingsMap[tour.id] || null} />
             ))}
           </div>
         )}
