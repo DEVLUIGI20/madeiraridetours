@@ -20,8 +20,8 @@ export default function Home() {
   const { t, currentLang } = useLanguage();
   const todayDateStr = useMemo(() => new Date().toISOString().split('T')[0], []);
   usePageTitle(
-    t('hero.slide1Title')?.replace('\n', ' ') || 'Transfers Privados & Passeios na Madeira',
-    t('hero.slide1Subtitle') || 'Transfers privados com motoristas profissionais na Ilha da Madeira.'
+    'Transfers Aeroporto & Passeios Privados na Madeira',
+    'Transfers privados do Aeroporto da Madeira (FNC) e passeios personalizados por toda a ilha com preços fixos garantidos, motoristas locais e reserva online.'
   );
 
   // Transfers routing: Origin is fixed to Airport (FNC)
